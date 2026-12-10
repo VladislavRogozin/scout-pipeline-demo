@@ -2,16 +2,16 @@
 <html lang="ru">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.sheetjs.com; style-src 'self' 'unsafe-inline'; worker-src blob:; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'">
 <title>Воронка стартапов</title>
 <style>
-  :root{color-scheme:light;--ink:#192b32;--muted:#526873;--line:#dce5e8;--navy:#142b34;--blue:#075b76;--bg:#f1f5f6;--white:#fff}
+  :root{color-scheme:light;--ink:#171512;--muted:#6b655c;--line:#d8d0c4;--strong:#b9aea0;--bg:#f4efe8;--surface:#f9f5ef;--badge:#fbf8f1;--white:#fff}
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Segoe UI",Arial,sans-serif}
-  header{background:var(--navy);color:#fff}
+  header{background:var(--ink);color:#fff}
   header>div,main{width:min(1370px,100% - 52px);margin:auto}
   header>div{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
   header strong{font-size:20px;letter-spacing:-.025em}
-  header span{color:#c7d8df;font-size:14px}
   main{padding:34px 0}
   h1,h2,h3,p{margin:0}
   h1{font-size:clamp(30px,4vw,49px);line-height:1.06;letter-spacing:-.055em}
@@ -20,46 +20,49 @@
   p{line-height:1.5}
   .muted{color:var(--muted)}
   .intro{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin-bottom:23px}
+  .actions{display:flex;flex-wrap:wrap;gap:8px}
   .intro p{margin-top:8px}
   button,input,select,textarea{font:inherit}
   button,select{cursor:pointer}
   button,a,input,select,textarea{outline-offset:3px}
-  button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #188bb0}
-  button{color:var(--ink);border:1px solid #aec2cb;border-radius:7px;background:#fff;padding:8px 13px}
-  button:hover{background:#e7f2f6}
-  .primary{color:#fff;background:var(--blue);border-color:var(--blue);font-weight:650}
-  .primary:hover{background:#08465b}
-  .stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:21px}
+  button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--ink)}
+  button{color:var(--ink);border:1px solid var(--strong);border-radius:7px;background:var(--surface);padding:8px 13px}
+  button:hover{background:var(--bg)}
+  button:disabled{cursor:default;opacity:.55}
+  .primary{color:#fff;background:var(--ink);border-color:var(--ink);font-weight:650}
+  .primary:hover{background:#3a3631}
+  .stages{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:21px}
   .stage{text-align:left;min-height:71px;border-color:var(--line);padding:10px 14px}
-  .stage strong{display:block;font-size:22px;color:var(--blue)}
-  .stage[aria-pressed="true"]{background:#e0f0f5;border-color:#2486a4;box-shadow:inset 0 -3px #2486a4}
-  .sheet{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .stage strong{display:block;font-size:22px;color:var(--ink)}
+  .stage[aria-pressed="true"]{background:#e9e0d3;border-color:var(--ink);box-shadow:inset 0 -3px var(--ink)}
+  .sheet{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
   .filters{display:flex;flex-wrap:wrap;align-items:end;gap:12px;padding:16px;border-bottom:1px solid var(--line)}
   .filters label:first-child{flex:1;min-width:200px}
   label{display:grid;gap:4px;font-weight:600;font-size:14px}
-  input,select,textarea{color:var(--ink);background:#fff;border:1px solid #b8ccd2;border-radius:6px;padding:7px 9px;min-width:0;font-weight:400}
+  input,select,textarea{color:var(--ink);background:#fff;border:1px solid var(--strong);border-radius:6px;padding:7px 9px;min-width:0;font-weight:400}
   textarea{min-height:70px;resize:vertical}
   .count{font-size:14px;padding:8px 16px;color:var(--muted)}
   table{width:100%;border-collapse:collapse;text-align:left}
-  th{background:#eaf1f3;color:#374e59;white-space:nowrap;font-size:14px}
+  th{background:#e9e0d3;color:#3a3631;white-space:nowrap;font-size:14px}
   th,td{padding:10px 13px;border-top:1px solid var(--line);vertical-align:top}
   td:first-child{min-width:145px}
-  tbody tr:hover{background:#f5fafc}
-  a{color:#075774;text-underline-offset:2px}
-  .company{border:0;background:none;color:var(--blue);font-weight:700;padding:0;text-align:left}
+  tbody tr:hover{background:var(--badge)}
+  a{color:var(--ink);text-underline-offset:2px}
+  .company{border:0;background:none;color:var(--ink);font-weight:700;padding:0;text-align:left}
   .company:hover{text-decoration:underline;background:none}
   .secondary{display:block;margin-top:3px;font-size:13px;color:var(--muted)}
-  .tag{display:inline-block;border-radius:5px;padding:3px 7px;font-size:14px;font-weight:650;white-space:nowrap;background:#eaf0f5;color:#254759}
+  .tag{display:inline-block;border-radius:5px;padding:3px 7px;font-size:14px;font-weight:650;white-space:nowrap;background:#ebe4d9;color:#3a3631}
   .status-review,.evidence-pending{background:#fff1d5;color:#684606}
   .status-call,.evidence-verified{background:#def1e6;color:#155139}
   .status-pass{background:#f2e7e7;color:#74323d}
+  .status-no-reply{background:#e7ded3;color:#544034}
   .empty{text-align:center;padding:24px;color:var(--muted)}
   .scroll{overflow:auto}
   .notice{margin:10px 0;color:#865230}
-  dialog{border:0;border-left:1px solid var(--line);padding:0;color:var(--ink);background:white;position:fixed;margin:0 0 0 auto;width:min(615px,100vw);height:100%;max-height:100%;max-width:100%;inset:0;box-shadow:-10px 0 38px #13273335}
-  dialog::backdrop{background:#10263770}
+  dialog{border:0;border-left:1px solid var(--line);padding:0;color:var(--ink);background:var(--surface);position:fixed;margin:0 0 0 auto;width:min(615px,100vw);height:100%;max-height:100%;max-width:100%;inset:0;box-shadow:-10px 0 38px #17151235}
+  dialog::backdrop{background:#17151265}
   .drawer{min-height:100%;display:grid;grid-template-rows:auto 1fr auto}
-  .drawer-head,.drawer-foot{padding:17px 23px;display:flex;align-items:center;justify-content:space-between;gap:14px;background:#f6fafb}
+  .drawer-head,.drawer-foot{padding:17px 23px;display:flex;align-items:center;justify-content:space-between;gap:14px;background:var(--bg)}
   .drawer-head{border-bottom:1px solid var(--line)}
   .drawer-foot{border-top:1px solid var(--line);position:sticky;bottom:0}
   .drawer-body{padding:20px 23px}
@@ -73,11 +76,17 @@
   .quiet{background:transparent;border-color:var(--line)}
   .danger{color:#872c34}
   #problem{color:#872c34;font-size:14px}
+  #import-dialog{margin:auto;width:min(650px,calc(100vw - 24px));height:auto;max-height:calc(100vh - 24px);border:1px solid var(--line);border-radius:12px;inset:0}
+  .import-body{display:grid;gap:13px;padding:20px 23px}
+  .import-body input{width:100%}
+  .import-body textarea{min-height:82px}
+  .import-list{margin:0;padding-left:21px;font-size:14px}
+  .import-list:empty{display:none}
   @media(max-width:700px){header>div,main{width:calc(100% - 24px)}.intro{align-items:start;flex-direction:column}.stages{grid-template-columns:repeat(2,1fr)}th,td{min-width:100px}.drawer-body,.drawer-head,.drawer-foot{padding-inline:12px}}
 </style>
-<header><div><strong>Воронка стартапов</strong><span id="storage" class="muted">Демонстрационные данные</span></div></header>
+<header><div><strong>Воронка стартапов</strong></div></header>
 <main>
-  <div class="intro"><div><h1>Инвестиционный пайплайн</h1><p class="muted">Проекты, этапы отбора и источники, на которых держится решение.</p></div><button id="add" class="primary">Добавить стартап</button></div>
+  <div class="intro"><div><h1>Инвестиционный пайплайн</h1><p class="muted">Проекты, этапы отбора и источники, на которых держится решение.</p></div><div class="actions"><button id="open-import" type="button">Импорт таблицы</button><button id="add" class="primary">Добавить стартап</button></div></div>
   <div class="stages" id="stages" aria-label="Фильтр по этапам"></div>
   <section class="sheet" aria-label="Стартапы">
     <div class="filters">
@@ -92,6 +101,18 @@
   </section>
   <p id="notice" class="notice" aria-live="polite"></p>
 </main>
+<dialog id="import-dialog" aria-labelledby="import-title">
+  <div class="drawer-head"><h2 id="import-title">Импорт стартапов</h2><button type="button" id="import-close" class="quiet">Закрыть</button></div>
+  <div class="import-body">
+    <p class="muted">CSV, XLS или XLSX. Заголовки: Стартап, Описание, Мандат, Этап, Источник, Следующий шаг. Сектор можно добавить отдельным столбцом.</p>
+    <label>Файл таблицы<input type="file" id="import-file" accept=".csv,.xls,.xlsx,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>
+    <details id="import-paste-details"><summary>Вставить ячейки из таблицы</summary><label>Строки вместе с заголовками<textarea id="import-paste"></textarea></label><button type="button" id="import-read-paste">Проверить строки</button></details>
+    <p id="import-status" role="status" aria-live="polite"></p>
+    <ul id="import-errors" class="import-list"></ul>
+    <ul id="import-preview" class="import-list"></ul>
+  </div>
+  <div class="drawer-foot"><button type="button" id="import-confirm" class="primary" disabled>Импортировать</button></div>
+</dialog>
 <dialog id="detail" aria-labelledby="drawer-title">
   <form id="editor" class="drawer">
     <div class="drawer-head"><h2 id="drawer-title">Карточка стартапа</h2><button type="button" id="close" class="quiet" aria-label="Закрыть карточку">Закрыть</button></div>
@@ -113,7 +134,7 @@
 (() => {
   'use strict';
   const stages = [
-    ['new','Найдено'],['review','Проверка'],['call','На звонок'],['pass','Отложено']
+    ['new','Найдено'],['review','Проверка'],['call','На звонок'],['no-reply','Без ответа'],['pass','Отложено']
   ];
   const labels = Object.fromEntries(stages);
   const fixtures = [
@@ -141,6 +162,19 @@
   let currentId = null;
   let sourceDrafts = [];
   let ignoreClose = false;
+  let importRows = [];
+  let importSkipped = {duplicates:0,errors:0};
+  let importVersion = 0;
+  let importing = false;
+  const maxImport = 1000;
+  const columns = new Map([
+    ['Стартап','name'],['Описание','description'],['Мандат','mandate'],
+    ['Этап','status'],['Источник','source'],['Следующий шаг','next']
+  ]);
+  const normalize = value => String(value??'').normalize('NFKC').trim().toLocaleLowerCase('ru').replace(/ё/g,'е').replace(/\s+/g,' ');
+  const stageAliases = new Map(stages.flatMap(([key,label])=>[[key,key],[normalize(label),key]]));
+  stageAliases.set('нет ответа','no-reply');
+  stageAliases.set('no reply','no-reply');
 
   function readLocal(){try{return JSON.parse(localStorage.getItem(storageKey))??structuredClone(seed);}catch{return structuredClone(seed);}}
   async function readRecords() {
@@ -164,6 +198,151 @@
     const data=await response.json();
     if(!response.ok) throw Error(data.error??'Изменения не сохранились.');
     return data;
+  }
+  async function saveImport(incoming) {
+    if(hosted) {
+      const result=await fetch('/api/records/import',{
+        method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({records:incoming})
+      });
+      const payload=await result.json();
+      if(!result.ok) throw Error(payload.error??'Импорт не выполнен.');
+      return payload;
+    }
+    const existing=readLocal();
+    const names=new Set(existing.map(row=>normalize(row.name)));
+    const added=[];
+    for(const item of incoming) {
+      const key=normalize(item.name);
+      if(names.has(key)) continue;
+      names.add(key);
+      added.push({...item,rev:1});
+    }
+    if(added.length) localStorage.setItem(storageKey,JSON.stringify([...existing,...added]));
+    return {added:added.length,skipped:incoming.length-added.length};
+  }
+  function parseDelimited(input) {
+    let data=input.replace(/^\uFEFF/,'');
+    const directive=data.match(/^sep=([,;\t])\r?\n/i);
+    if(directive) data=data.slice(directive[0].length);
+    const totals=new Map([[',',0],[';',0],['\t',0]]);
+    const header=data.split(/\r\n|\n|\r/).find(line=>line.trim())??'';
+    let quoted=false;
+    for(const ch of header) {
+      if(ch==='"') quoted=!quoted;
+      else if(!quoted&&totals.has(ch)) totals.set(ch,totals.get(ch)+1);
+    }
+    const separator=directive?.[1]??[...totals].sort((a,b)=>b[1]-a[1])[0][0];
+    const rows=[];
+    let row=[],value='';
+    quoted=false;
+    for(let i=0;i<data.length;i++) {
+      const ch=data[i];
+      if(ch==='"') {
+        if(quoted&&data[i+1]==='"') {value+='"';i++;}
+        else if(quoted||value==='') quoted=!quoted;
+        else value+=ch;
+      } else if(!quoted&&ch===separator) {row.push(value);value='';}
+      else if(!quoted&&(ch==='\r'||ch==='\n')) {
+        if(ch==='\r'&&data[i+1]==='\n') i++;
+        row.push(value);rows.push(row);row=[];value='';
+        if(rows.length>maxImport+101) throw Error('В таблице больше 1 000 строк для импорта.');
+      } else value+=ch;
+    }
+    if(quoted) throw Error('В CSV есть незакрытые кавычки.');
+    if(row.length||value) {row.push(value);rows.push(row);}
+    return rows;
+  }
+  function decodeCsv(buffer) {
+    const bytes=new Uint8Array(buffer);
+    if(bytes[0]===255&&bytes[1]===254) return new TextDecoder('utf-16le').decode(bytes);
+    if(bytes[0]===254&&bytes[1]===255) return new TextDecoder('utf-16be').decode(bytes);
+    try{return new TextDecoder('utf-8',{fatal:true}).decode(bytes);}catch{return new TextDecoder('windows-1251').decode(bytes);}
+  }
+  function readExcel(buffer) {
+    const runner=`onmessage=event=>{
+      try {
+        importScripts('https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js');
+        const workbook=XLSX.read(event.data,{cellFormula:false,cellHTML:false,sheetRows:1102});
+        const name=workbook.SheetNames[0];
+        if(!name) throw Error('В книге Excel нет листов.');
+        const sheet=workbook.Sheets[name];
+        const rows=XLSX.utils.sheet_to_json(sheet,{header:1,raw:true,defval:'',blankrows:true});
+        const origin=sheet['!ref']?XLSX.utils.decode_range(sheet['!ref']).s:{r:0,c:0};
+        const headAt=rows.findIndex(row=>row.some(v=>String(v).trim()));
+        const col=rows[headAt]?.findIndex(v=>String(v).trim().toLowerCase()==='источник')??-1;
+        if(col>=0) for(let r=headAt+1;r<rows.length;r++) {
+          const link=sheet[XLSX.utils.encode_cell({r:r+origin.r,c:col+origin.c})]?.l?.Target;
+          if(typeof link==='string'&&/^https?:/i.test(link)) rows[r][col]=link;
+        }
+        postMessage({rows});
+      } catch(error) {postMessage({error:error.message});}
+    };`;
+    const workerUrl=URL.createObjectURL(new Blob([runner],{type:'text/javascript'}));
+    return new Promise((resolve,reject)=>{
+      let worker;
+      const cleanup=()=>{clearTimeout(timeout);worker?.terminate();URL.revokeObjectURL(workerUrl);};
+      const timeout=setTimeout(()=>{cleanup();reject(Error('Excel не удалось прочитать за отведённое время.'));},15000);
+      try {
+        worker=new Worker(workerUrl);
+        worker.onmessage=({data})=>{cleanup();if(data.error) reject(Error('Не удалось прочитать Excel: '+data.error));else resolve(data.rows);};
+        worker.onerror=()=>{cleanup();reject(Error('Не удалось запустить чтение Excel. Попробуйте снова или сохраните файл как CSV.'));};
+        worker.postMessage(buffer,[buffer]);
+      } catch(error) {cleanup();reject(error);}
+    });
+  }
+  function validateImport(rows) {
+    const headAt=rows.findIndex(r=>r.some(v=>String(v??'').trim()));
+    if(headAt<0) throw Error('В таблице нет строк.');
+    const head=rows[headAt].map(normalize);
+    const recognized=new Map([...columns].map(([label,key])=>[key,head.indexOf(normalize(label))]));
+    const missing=[...columns].filter(([,key])=>recognized.get(key)<0).map(([label])=>label);
+    if(missing.length) throw Error('Отсутствуют столбцы: '+missing.join(', ')+'.');
+    for(const label of columns.keys()) if(head.filter(value=>value===normalize(label)).length>1) throw Error('Повторяется заголовок «'+label+'».');
+    const sectorColumn=head.indexOf('сектор');
+    const items=[],errors=[];
+    const names=new Set(records.map(row=>normalize(row.name)));
+    let duplicates=0,count=0;
+    const date=new Date().toISOString().slice(0,10);
+    for(let ri=headAt+1;ri<rows.length;ri++) {
+      const row=rows[ri];
+      if(!row.some(v=>String(v??'').trim())) continue;
+      if(++count>maxImport) throw Error('Можно загрузить до 1 000 стартапов за один раз.');
+      const get=i=>String(row[i]??'').trim();
+      const val=Object.fromEntries([...recognized].map(([key,index])=>[key,get(index)]));
+      const key=normalize(val.name);
+      const status=stageAliases.get(normalize(val.status));
+      const issue=!val.name||!val.description||!val.mandate?'заполните стартап, описание и мандат':
+        !status?'неизвестный этап «'+val.status+'»':
+        (val.name.length>100||val.description.length>1200||val.mandate.length>100||val.next.length>300||get(sectorColumn).length>80||val.source.length>800)?'одно из полей слишком длинное':null;
+      if(issue) {errors.push('Строка '+(ri+1)+': '+issue+'.');continue;}
+      if(names.has(key)) {duplicates++;continue;}
+      names.add(key);
+      const url=checkedUrl(val.source);
+      const source=val.source?[{title:url?new URL(url).hostname:val.source.slice(0,300),url:url??'',claim:'Источник из таблицы',date,proof:'pending'}]:[];
+      items.push({id:crypto.randomUUID?.()??'import-'+date+'-'+ri+'-'+Date.now(),rev:0,name:val.name,description:val.description,mandate:val.mandate,status,
+        sector:get(sectorColumn)||'Не указан',next:val.next,sources:source});
+    }
+    if(!count) throw Error('После заголовков нет данных.');
+    return {items,errors,duplicates};
+  }
+  function importPreview(status,items=[],errors=[]) {
+    $('import-status').textContent=status;
+    $('import-errors').replaceChildren(...errors.slice(0,8).map(item=>text('li',item)));
+    if(errors.length>8) $('import-errors').append(text('li','Ещё строк с ошибками: '+(errors.length-8)));
+    $('import-preview').replaceChildren(...items.slice(0,5).map(item=>text('li',item.name+' · '+labels[item.status])));
+    $('import-confirm').disabled=importing||!items.length;
+  }
+  async function prepareImport(read) {
+    const version=++importVersion;
+    importRows=[];importPreview('Читаю таблицу…');
+    try {
+      const rows=await read();
+      if(version!==importVersion) return;
+      const {items,errors,duplicates}=validateImport(rows);
+      importRows=items;
+      importSkipped={duplicates,errors:errors.length};
+      importPreview(`К импорту: ${items.length}. Дубли: ${duplicates}. Строки с ошибками: ${errors.length}.`,items,errors);
+    } catch(error) {if(version===importVersion) importPreview(error.message);}
   }
   function proofFor(record) {
     if(!record.sources.length) return ['missing','Нет источников'];
@@ -225,7 +404,7 @@
   function updateField(item,key,kind,options) {
     const n=document.createElement(kind);
     if(kind==='select') n.append(...options.map(([a,b])=>new Option(b,a)));
-    else {n.type=options;n.required=true;n.maxLength=key==='url'?800:300;}
+    else {n.type=options;n.required=key!=='url';n.maxLength=key==='url'?800:300;}
     n.value=item[key];n.addEventListener('input',()=>{item[key]=n.value;});
     return n;
   }
@@ -263,6 +442,41 @@
   $('status').append(...stages.map(([id,label])=>new Option(label,id)));
   $('add').onclick=()=>openCard(null,true);
   $('close').onclick=()=>$('detail').close();
+  $('open-import').onclick=()=>{
+    $('import-file').value='';$('import-paste').value='';$('import-paste-details').open=false;
+    importRows=[];importPreview('');$('import-dialog').showModal();
+  };
+  $('import-close').onclick=()=>{if(!importing) $('import-dialog').close();};
+  $('import-dialog').addEventListener('close',()=>{importVersion++;});
+  $('import-dialog').addEventListener('cancel',event=>{if(importing) event.preventDefault();});
+  $('import-file').addEventListener('change',()=>{
+    const file=$('import-file').files[0];
+    if(!file) return;
+    prepareImport(async()=>{
+      if(file.size>8*1024*1024) throw Error('Размер файла должен быть не больше 8 МБ.');
+      if(!/\.(csv|xls|xlsx)$/i.test(file.name)) throw Error('Выберите CSV, XLS или XLSX.');
+      const buffer=await file.arrayBuffer();
+      return /\.csv$/i.test(file.name)?parseDelimited(decodeCsv(buffer)):readExcel(buffer);
+    });
+  });
+  $('import-read-paste').onclick=()=>prepareImport(()=>parseDelimited($('import-paste').value));
+  $('import-confirm').onclick=async()=>{
+    if(importing||!importRows.length) return;
+    importing=true;
+    for(const id of ['import-file','import-paste','import-read-paste','import-confirm','import-close']) $(id).disabled=true;
+    try {
+      const result=await saveImport(importRows);
+      records=await readRecords();
+      stage='';for(const id of ['search','sector','mandate','evidence']) $(id).value='';render();
+      importRows=[];$('import-dialog').close();
+      $('notice').textContent=`Импортировано: ${result.added}. Дубли: ${importSkipped.duplicates+result.skipped}. Строки с ошибками: ${importSkipped.errors}.`;
+    } catch(error) {$('import-status').textContent=error.message;}
+    finally {
+      importing=false;
+      for(const id of ['import-file','import-paste','import-read-paste','import-close']) $(id).disabled=false;
+      $('import-confirm').disabled=!importRows.length;
+    }
+  };
   $('detail').addEventListener('close',()=>{if(!ignoreClose)history.replaceState(null,'',location.pathname+location.search);});
   $('add-source').onclick=()=>{
     if(sourceDrafts.length>=10)return;
@@ -276,9 +490,9 @@
     const record={id:currentId??(crypto.randomUUID?.()??'local-'+Date.now()),rev:old?.rev??0,status:$('status').value,
       name:$('name').value.trim(),sector:$('record-sector').value.trim(),mandate:$('record-mandate').value.trim(),
       description:$('description').value.trim(),next:$('next').value.trim(),
-      sources:sourceDrafts.map(item=>({...item,title:item.title.trim(),url:checkedUrl(item.url),claim:item.claim.trim()}))};
-    if(!record.name||!record.sector||!record.mandate||!record.description||record.sources.some(x=>!x.title||!x.url||!x.claim)){
-      $('problem').textContent='Заполните обязательные поля и укажите рабочие ссылки http или https.';return;
+      sources:sourceDrafts.map(item=>({...item,title:item.title.trim(),url:item.url.trim()?checkedUrl(item.url):'',claim:item.claim.trim()}))};
+    if(!record.name||!record.sector||!record.mandate||!record.description||record.sources.some(x=>!x.title||x.url===null||!x.claim)){
+      $('problem').textContent='Заполните обязательные поля. Если указываете ссылку, используйте http или https.';return;
     }
     $('save').disabled=true;$('problem').textContent='';
     try{
@@ -295,9 +509,10 @@
   $('search').addEventListener('input',render);
   for(const id of ['sector','mandate','evidence']) $(id).addEventListener('change',render);
   addEventListener('hashchange',()=>{const id=fromHash();if(id)openCard(id);else if($('detail').open)$('detail').close();});
-  $('storage').textContent=hosted?'Данные хранятся на сервере':'Демо · правки сохраняются в браузере';
+  $('open-import').disabled=true;
   readRecords().then(data=>{
     records=data;render();const id=fromHash();if(id)openCard(id);
+    $('open-import').disabled=false;
   }).catch(error=>{$('notice').textContent=error.message;$('add').disabled=true;render();});
 })();
 </script>
