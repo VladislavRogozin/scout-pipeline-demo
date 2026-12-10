@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Воронка стартапов</title>
+<style>
+  :root{color-scheme:light;--ink:#192b32;--muted:#526873;--line:#dce5e8;--navy:#142b34;--blue:#075b76;--bg:#f1f5f6;--white:#fff}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Segoe UI",Arial,sans-serif}
+  header{background:var(--navy);color:#fff}
+  header>div,main{width:min(1370px,100% - 52px);margin:auto}
+  header>div{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+  header strong{font-size:20px;letter-spacing:-.025em}
+  header span{color:#c7d8df;font-size:14px}
+  main{padding:34px 0}
+  h1,h2,h3,p{margin:0}
+  h1{font-size:clamp(30px,4vw,49px);line-height:1.06;letter-spacing:-.055em}
+  h2{font-size:29px;letter-spacing:-.035em;line-height:1.2}
+  h3{font-size:17px}
+  p{line-height:1.5}
+  .muted{color:var(--muted)}
+  .intro{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin-bottom:23px}
+  .intro p{margin-top:8px}
+  button,input,select,textarea{font:inherit}
+  button,select{cursor:pointer}
+  button,a,input,select,textarea{outline-offset:3px}
+  button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #188bb0}
+  button{color:var(--ink);border:1px solid #aec2cb;border-radius:7px;background:#fff;padding:8px 13px}
+  button:hover{background:#e7f2f6}
+  .primary{color:#fff;background:var(--blue);border-color:var(--blue);font-weight:650}
+  .primary:hover{background:#08465b}
+  .stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:21px}
+  .stage{text-align:left;min-height:71px;border-color:var(--line);padding:10px 14px}
+  .stage strong{display:block;font-size:22px;color:var(--blue)}
+  .stage[aria-pressed="true"]{background:#e0f0f5;border-color:#2486a4;box-shadow:inset 0 -3px #2486a4}
+  .sheet{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .filters{display:flex;flex-wrap:wrap;align-items:end;gap:12px;padding:16px;border-bottom:1px solid var(--line)}
+  .filters label:first-child{flex:1;min-width:200px}
+  label{display:grid;gap:4px;font-weight:600;font-size:14px}
+  input,select,textarea{color:var(--ink);background:#fff;border:1px solid #b8ccd2;border-radius:6px;padding:7px 9px;min-width:0;font-weight:400}
+  textarea{min-height:70px;resize:vertical}
+  .count{font-size:14px;padding:8px 16px;color:var(--muted)}
+  table{width:100%;border-collapse:collapse;text-align:left}
+  th{background:#eaf1f3;color:#374e59;white-space:nowrap;font-size:14px}
+  th,td{padding:10px 13px;border-top:1px solid var(--line);vertical-align:top}
+  td:first-child{min-width:145px}
+  tbody tr:hover{background:#f5fafc}
+  a{color:#075774;text-underline-offset:2px}
+  .company{border:0;background:none;color:var(--blue);font-weight:700;padding:0;text-align:left}
+  .company:hover{text-decoration:underline;background:none}
+  .secondary{display:block;margin-top:3px;font-size:13px;color:var(--muted)}
+  .tag{display:inline-block;border-radius:5px;padding:3px 7px;font-size:14px;font-weight:650;white-space:nowrap;background:#eaf0f5;color:#254759}
+  .status-review,.evidence-pending{background:#fff1d5;color:#684606}
+  .status-call,.evidence-verified{background:#def1e6;color:#155139}
+  .status-pass{background:#f2e7e7;color:#74323d}
+  .empty{text-align:center;padding:24px;color:var(--muted)}
+  .scroll{overflow:auto}
+  .notice{margin:10px 0;color:#865230}
+  dialog{border:0;border-left:1px solid var(--line);padding:0;color:var(--ink);background:white;position:fixed;margin:0 0 0 auto;width:min(615px,100vw);height:100%;max-height:100%;max-width:100%;inset:0;box-shadow:-10px 0 38px #13273335}
+  dialog::backdrop{background:#10263770}
+  .drawer{min-height:100%;display:grid;grid-template-rows:auto 1fr auto}
+  .drawer-head,.drawer-foot{padding:17px 23px;display:flex;align-items:center;justify-content:space-between;gap:14px;background:#f6fafb}
+  .drawer-head{border-bottom:1px solid var(--line)}
+  .drawer-foot{border-top:1px solid var(--line);position:sticky;bottom:0}
+  .drawer-body{padding:20px 23px}
+  .drawer-body>label,.group{margin-top:15px}
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .grid.wide{grid-template-columns:1fr 1.2fr}
+  .source{padding:12px;margin-top:10px;border:1px solid var(--line);border-radius:7px}
+  .source-summary{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
+  .source-summary a{font-weight:700;overflow-wrap:anywhere}
+  .source>label{margin-top:7px}
+  .quiet{background:transparent;border-color:var(--line)}
+  .danger{color:#872c34}
+  #problem{color:#872c34;font-size:14px}
+  @media(max-width:700px){header>div,main{width:calc(100% - 24px)}.intro{align-items:start;flex-direction:column}.stages{grid-template-columns:repeat(2,1fr)}th,td{min-width:100px}.drawer-body,.drawer-head,.drawer-foot{padding-inline:12px}}
+</style>
+<header><div><strong>Воронка стартапов</strong><span id="storage" class="muted">Демонстрационные данные</span></div></header>
+<main>
+  <div class="intro"><div><h1>Инвестиционный пайплайн</h1><p class="muted">Проекты, этапы отбора и источники, на которых держится решение.</p></div><button id="add" class="primary">Добавить стартап</button></div>
+  <div class="stages" id="stages" aria-label="Фильтр по этапам"></div>
+  <section class="sheet" aria-label="Стартапы">
+    <div class="filters">
+      <label>Поиск<input id="search" type="search" placeholder="Название, описание или источник"></label>
+      <label>Сектор<select id="sector"><option value="">Все секторы</option></select></label>
+      <label>Мандат<select id="mandate"><option value="">Все мандаты</option></select></label>
+      <label>Доказательства<select id="evidence"><option value="">Все</option><option value="verified">Есть подтверждение</option><option value="pending">Нужно проверить</option><option value="missing">Нет источников</option></select></label>
+      <button id="reset">Сбросить</button>
+    </div>
+    <p class="count" id="count" aria-live="polite"></p>
+    <div class="scroll"><table><thead><tr><th>Стартап</th><th>Описание</th><th>Мандат</th><th>Этап</th><th>Источники</th><th>Следующий шаг</th></tr></thead><tbody id="rows"></tbody></table></div>
+  </section>
+  <p id="notice" class="notice" aria-live="polite"></p>
+</main>
+<dialog id="detail" aria-labelledby="drawer-title">
+  <form id="editor" class="drawer">
+    <div class="drawer-head"><h2 id="drawer-title">Карточка стартапа</h2><button type="button" id="close" class="quiet" aria-label="Закрыть карточку">Закрыть</button></div>
+    <div class="drawer-body" id="fields">
+      <div class="grid">
+        <label>Название<input id="name" required maxlength="100"></label>
+        <label>Сектор<input id="record-sector" required maxlength="80"></label>
+        <label>Мандат<input id="record-mandate" required maxlength="100"></label>
+        <label>Этап<select id="status" required></select></label>
+      </div>
+      <label>Описание<textarea id="description" required maxlength="1200"></textarea></label>
+      <label>Следующий шаг<input id="next" maxlength="300"></label>
+      <div class="group"><h3>Источники и подтверждения</h3><p class="muted">Что узнали, откуда и что осталось проверить.</p><div id="sources"></div><button id="add-source" type="button" class="quiet">Добавить источник</button></div>
+    </div>
+    <div class="drawer-foot"><p id="problem" role="alert"></p><button type="submit" id="save" class="primary">Сохранить карточку</button></div>
+  </form>
+</dialog>
+<script>
+(() => {
+  'use strict';
+  const stages = [
+    ['new','Найдено'],['review','Проверка'],['call','На звонок'],['pass','Отложено']
+  ];
+  const labels = Object.fromEntries(stages);
+  const fixtures = [
+    ['Arc Meter','Fintech','US early stage','review','Сверяет неполные счета и платежи у B2B SaaS.','Запросить разбивку MRR и разовых платежей.','Материалы компании','Заявлена годовая выручка. Дефиницию выручки нужно уточнить.','pending'],
+    ['Harbor Relay','Logistics','US early stage','call','Планирует портовые отгрузки для малых перевозчиков.','Обсудить платный пилот и повторные продажи.','Публичное описание пилота','В учебном наборе подтверждён запуск американского пилота.','verified'],
+    ['Alto Ledger','Fintech','Enterprise AI','new','Помогает корпоративной бухгалтерии разбирать исключения в платежах.','Проверить интеграции и скрытые ручные операции.'],
+    ['Vela Index','AI Infrastructure','Enterprise AI','review','Сопоставляет версии документов в крупных компаниях.','Посмотреть кейсы с измеримым снижением затрат.','Техническая документация','Подтверждает наличие API в учебном примере. Экономия не подтверждена.','verified'],
+    ['Mosaic Trade','Marketplace','US early stage','pass','Площадка для закупки небольших партий стройматериалов.','Вернуться после подтверждения спроса в США.','Профиль компании','Рынок США пока фигурирует только в плане.','pending'],
+    ['Field Atlas','Logistics','US early stage','new','Собирает историю ремонта и загрузки складского оборудования.','Проверить, насколько решение отличается от CMMS.'],
+    ['Lens Stack','AI Infrastructure','Enterprise AI','call','Даёт командам QA журнал тестов AI-агентов и воспроизводимые оценки.','Попросить пример повторного прогона на данных клиента.','Демо продукта','Есть описание метрик и сравнения запусков в учебном примере.','verified']
+  ];
+  const seed = fixtures.map(([name,sector,mandate,status,description,next,title,claim,proof],index) =>
+    ({id:'demo-'+(index+1),name,sector,mandate,status,description,next,rev:1,sources:title?[{title,claim,proof,url:'https://example.com/',date:'2026-12-10'}]:[]}));
+  const $ = id => document.getElementById(id);
+  const storageKey = 'scout-pipeline-2026-v1';
+  const hosted = location.protocol !== 'file:' && new URLSearchParams(location.search).has('shared');
+  const text = (tag,value,cls) => {
+    const n = document.createElement(tag);
+    n.textContent = value;
+    if(cls) n.className = cls;
+    return n;
+  };
+  let records = [];
+  let stage = '';
+  let currentId = null;
+  let sourceDrafts = [];
+  let ignoreClose = false;
+
+  function readLocal(){try{return JSON.parse(localStorage.getItem(storageKey))??structuredClone(seed);}catch{return structuredClone(seed);}}
+  async function readRecords() {
+    if(!hosted) return readLocal();
+    const response=await fetch('/api/records',{cache:'no-store'});
+    if(!response.ok) throw Error('Не удалось открыть серверное хранилище.');
+    return await response.json();
+  }
+  async function saveRecord(record) {
+    if(!hosted) {
+      const data=readLocal();
+      const old=data.find(x=>x.id===record.id);
+      if(old && old.rev!==record.rev) throw Error('Карточка изменилась в другой вкладке. Откройте её заново.');
+      const saved={...record,rev:(old?.rev??0)+1};
+      localStorage.setItem(storageKey,JSON.stringify([...data.filter(x=>x.id!==saved.id),saved]));
+      return saved;
+    }
+    const response=await fetch('/api/records/'+encodeURIComponent(record.id),{
+      method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(record)
+    });
+    const data=await response.json();
+    if(!response.ok) throw Error(data.error??'Изменения не сохранились.');
+    return data;
+  }
+  function proofFor(record) {
+    if(!record.sources.length) return ['missing','Нет источников'];
+    if(record.sources.some(x=>x.proof==='pending')) return ['pending','Нужно проверить'];
+    return ['verified','Подтверждено'];
+  }
+  function filtered(excludeStage=false) {
+    const query=$('search').value.trim().toLocaleLowerCase('ru');
+    return records.filter(row => {
+      const search=[row.name,row.description,row.next,...row.sources.flatMap(s=>[s.title,s.claim,s.url])].join(' ').toLocaleLowerCase('ru');
+      return (!query||search.includes(query))&&(!$('sector').value||row.sector===$('sector').value)
+        &&(!$('mandate').value||row.mandate===$('mandate').value)
+        &&(!$('evidence').value||( $('evidence').value==='verified'?row.sources.some(s=>s.proof==='verified'):proofFor(row)[0]===$('evidence').value))
+        &&(excludeStage||!stage||row.status===stage);
+    });
+  }
+  function fillFilter(id,key) {
+    const old=$(id).value;
+    const empty=$(id).options[0];
+    const values=[...new Set(records.map(row=>row[key]))].sort((a,b)=>a.localeCompare(b,'ru'));
+    $(id).replaceChildren(empty,...values.map(value=>new Option(value,value)));
+    if(values.includes(old)) $(id).value=old;
+  }
+  function render() {
+    fillFilter('sector','sector');fillFilter('mandate','mandate');
+    const byStage=filtered(true);
+    $('stages').replaceChildren(...stages.map(([id,label])=>{
+      const button=text('button','', 'stage');
+      button.type='button';button.dataset.stage=id;button.setAttribute('aria-pressed',String(stage===id));
+      button.append(text('span',label),text('strong',byStage.filter(x=>x.status===id).length));
+      button.onclick=()=>{stage=stage===id?'':id;render();$('stages').querySelector('[data-stage="'+id+'"]').focus();};
+      return button;
+    }));
+    const shown=filtered();
+    $('count').textContent='Показано: '+shown.length+' из '+records.length+(stage?' · '+labels[stage]:'');
+    $('rows').replaceChildren(...shown.map(row=>{
+      const line=document.createElement('tr');
+      const name=document.createElement('td');
+      const link=text('button',row.name,'company');
+      link.type='button';link.onclick=()=>openCard(row.id,true);
+      name.append(link,text('span',row.sector,'secondary'));
+      const status=document.createElement('td');
+      status.append(text('span',labels[row.status],'tag status-'+row.status));
+      const evidence=document.createElement('td');
+      const [kind,label]=proofFor(row);
+      evidence.append(text('span',label,'tag evidence-'+kind));
+      if(row.sources.length) evidence.append(text('span','Источников: '+row.sources.length,'secondary'));
+      line.append(name,text('td',row.description),text('td',row.mandate),status,evidence,text('td',row.next||'—'));
+      return line;
+    }));
+    if(!shown.length) {
+      const tr=document.createElement('tr');const cell=text('td','По этим фильтрам проектов нет.','empty');cell.colSpan=6;tr.append(cell);$('rows').append(tr);
+    }
+  }
+  function checkedUrl(value) {
+    try{const u=new URL(value);return ['https:','http:'].includes(u.protocol)&&!u.username&&!u.password?u.href:null;}catch{return null;}
+  }
+  function field(label,element) { const n=text('label',label);n.append(element);return n; }
+  function updateField(item,key,kind,options) {
+    const n=document.createElement(kind);
+    if(kind==='select') n.append(...options.map(([a,b])=>new Option(b,a)));
+    else {n.type=options;n.required=true;n.maxLength=key==='url'?800:300;}
+    n.value=item[key];n.addEventListener('input',()=>{item[key]=n.value;});
+    return n;
+  }
+  function renderSources() {
+    $('sources').replaceChildren(...sourceDrafts.map((item,index)=>{
+      const box=document.createElement('div');box.className='source';
+      const heading=document.createElement('div');heading.className='source-summary';
+      const url=checkedUrl(item.url);const caption=item.title||'Новый источник';
+      const name=text(url?'a':'span',caption);
+      if(url){name.href=url;name.target='_blank';name.rel='noopener noreferrer';}
+      const remove=text('button','Убрать','quiet danger');remove.type='button';
+      remove.onclick=()=>{sourceDrafts.splice(index,1);renderSources();};
+      heading.append(name,remove);
+      box.append(heading,field('Название источника',updateField(item,'title','input','text')),
+        field('Ссылка',updateField(item,'url','input','url')),field('Что подтверждает',updateField(item,'claim','input','text')));
+      const bottom=document.createElement('div');bottom.className='grid';
+      bottom.append(field('Дата проверки',updateField(item,'date','input','date')),
+        field('Статус',updateField(item,'proof','select',[['pending','Нужно проверить'],['verified','Подтверждено']])));
+      box.append(bottom);return box;
+    }));
+    $('add-source').disabled=sourceDrafts.length>=10;
+  }
+  function openCard(id,updateHash=false) {
+    const row=records.find(record=>record.id===id);
+    if(id&&!row){$('notice').textContent='Карточка по этой ссылке не найдена в текущих данных.';return;}
+    currentId=id;
+    $('drawer-title').textContent=row?.name??'Новый стартап';
+    for(const [el,key] of [['name','name'],['record-sector','sector'],['record-mandate','mandate'],['description','description'],['next','next'],['status','status']]) $(el).value=row?.[key]??(key==='status'?'new':'');
+    sourceDrafts=structuredClone(row?.sources??[]);
+    $('problem').textContent='';renderSources();$('fields').scrollTop=0;
+    if(!$('detail').open) $('detail').showModal();
+    if(updateHash) history.replaceState(null,'',location.pathname+location.search+(id?'#'+encodeURIComponent(id):''));
+  }
+  function fromHash(){try{return decodeURIComponent(location.hash.slice(1));}catch{return '';}}
+  $('status').append(...stages.map(([id,label])=>new Option(label,id)));
+  $('add').onclick=()=>openCard(null,true);
+  $('close').onclick=()=>$('detail').close();
+  $('detail').addEventListener('close',()=>{if(!ignoreClose)history.replaceState(null,'',location.pathname+location.search);});
+  $('add-source').onclick=()=>{
+    if(sourceDrafts.length>=10)return;
+    sourceDrafts.push({title:'',url:'',claim:'',proof:'pending',date:new Date().toISOString().slice(0,10)});
+    renderSources();
+    $('sources').lastElementChild.querySelector('input').focus();
+  };
+  $('editor').addEventListener('submit',async event=>{
+    event.preventDefault();
+    const old=records.find(row=>row.id===currentId);
+    const record={id:currentId??(crypto.randomUUID?.()??'local-'+Date.now()),rev:old?.rev??0,status:$('status').value,
+      name:$('name').value.trim(),sector:$('record-sector').value.trim(),mandate:$('record-mandate').value.trim(),
+      description:$('description').value.trim(),next:$('next').value.trim(),
+      sources:sourceDrafts.map(item=>({...item,title:item.title.trim(),url:checkedUrl(item.url),claim:item.claim.trim()}))};
+    if(!record.name||!record.sector||!record.mandate||!record.description||record.sources.some(x=>!x.title||!x.url||!x.claim)){
+      $('problem').textContent='Заполните обязательные поля и укажите рабочие ссылки http или https.';return;
+    }
+    $('save').disabled=true;$('problem').textContent='';
+    try{
+      const saved=await saveRecord(record);
+      records=await readRecords();render();
+      ignoreClose=true;$('detail').close();
+      history.replaceState(null,'',location.pathname+location.search);
+      $('notice').textContent='Сохранено: '+saved.name+'.';
+      $('add').focus();
+    }catch(error){$('problem').textContent=error.message;}
+    finally{$('save').disabled=false;ignoreClose=false;}
+  });
+  $('reset').onclick=()=>{stage='';for(const id of ['search','sector','mandate','evidence'])$(id).value='';render();};
+  $('search').addEventListener('input',render);
+  for(const id of ['sector','mandate','evidence']) $(id).addEventListener('change',render);
+  addEventListener('hashchange',()=>{const id=fromHash();if(id)openCard(id);else if($('detail').open)$('detail').close();});
+  $('storage').textContent=hosted?'Данные хранятся на сервере':'Демо · правки сохраняются в браузере';
+  readRecords().then(data=>{
+    records=data;render();const id=fromHash();if(id)openCard(id);
+  }).catch(error=>{$('notice').textContent=error.message;$('add').disabled=true;render();});
+})();
+</script>
+</html>
