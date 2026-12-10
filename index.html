@@ -12,6 +12,14 @@
   header>div,main{width:min(1370px,100% - 52px);margin:auto}
   header>div{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
   header strong{font-size:20px;letter-spacing:-.025em}
+  .header-tools,.languages{display:flex;align-items:center;gap:8px}
+  .languages{gap:3px}
+  .language{display:grid;place-items:center;width:37px;height:34px;padding:0;background:transparent;color:#fff;border-color:transparent}
+  .language:hover,.language[aria-pressed=true]{background:#3a3631;border-color:#a69b8f}
+  .language:focus-visible{outline-color:#fff}
+  .flag{display:block;width:23px;height:15px;border-radius:2px;box-shadow:0 0 0 1px #ffffff55}
+  .flag-ru{background:linear-gradient(#fff 33.33%,#1856ad 33.33% 66.67%,#d52b1e 66.67%)}
+  .flag-en{background:linear-gradient(90deg,transparent 43%,#cf142b 43% 57%,transparent 57%),linear-gradient(transparent 40%,#cf142b 40% 60%,transparent 60%),linear-gradient(90deg,transparent 37%,#fff 37% 63%,transparent 63%),linear-gradient(transparent 32%,#fff 32% 68%,transparent 68%),linear-gradient(33deg,transparent 47%,#cf142b 47% 51%,transparent 51%),linear-gradient(-33deg,transparent 49%,#cf142b 49% 53%,transparent 53%),linear-gradient(33deg,transparent 44%,#fff 44% 56%,transparent 56%),linear-gradient(-33deg,transparent 44%,#fff 44% 56%,transparent 56%),#17346c}
   main{padding:34px 0}
   h1,h2,h3,p{margin:0}
   h1{font-size:clamp(30px,4vw,49px);line-height:1.06;letter-spacing:-.055em}
@@ -97,9 +105,12 @@
   .report-text{width:100%;min-height:280px!important;font-family:inherit}.mini{font-size:13px;padding:5px 8px}
   .activity-card{margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:7px;overflow-wrap:anywhere}
   .activity-card p{white-space:pre-wrap}.review-changes{padding:8px 12px;background:var(--bg);border-radius:6px}
-  @media(max-width:700px){header>div,main{width:calc(100% - 24px)}.intro{align-items:start;flex-direction:column}.stages{grid-template-columns:repeat(2,1fr)}th,td{min-width:100px}.drawer-body,.drawer-head,.drawer-foot{padding-inline:12px}}
+  @media(max-width:700px){header>div,main{width:calc(100% - 24px)}header>div{flex-wrap:wrap;gap:8px;padding-block:12px}.header-tools{margin-left:auto}.intro{align-items:start;flex-direction:column}.stages{grid-template-columns:repeat(2,1fr)}th,td{min-width:100px}.drawer-body,.drawer-head,.drawer-foot{padding-inline:12px}}
 </style>
-<header><div><strong>Воронка стартапов</strong><button type="button" id="open-features" aria-haspopup="dialog">Возможности</button></div></header>
+<header><div><strong>Воронка стартапов</strong><div class="header-tools"><button type="button" id="open-features" aria-haspopup="dialog">Возможности</button><div class="languages" role="group" aria-label="Язык интерфейса">
+  <button id="language-ru" class="language" type="button" lang="ru" aria-label="Русский" title="Русский" aria-pressed="true"><span class="flag flag-ru" aria-hidden="true"></span></button>
+  <button id="language-en" class="language" type="button" lang="en" aria-label="English" title="English" aria-pressed="false"><span class="flag flag-en" aria-hidden="true"></span></button>
+</div></div></div></header>
 <main>
   <div class="intro"><div><h1>Инвестиционный пайплайн</h1><p class="muted">Проекты, этапы отбора и источники, на которых держится решение.</p></div><div class="actions"><button id="open-import" type="button">Импорт таблицы</button><button id="open-export" type="button" disabled>Экспорт</button><button id="add" class="primary">Добавить стартап</button></div></div>
   <div class="stages" id="stages" aria-label="Фильтр по этапам"></div>
@@ -240,6 +251,125 @@
 <script>
 (() => {
   'use strict';
+  const english = {
+    'Язык интерфейса':'Interface language','Воронка стартапов':'Startup Pipeline','Инвестиционный пайплайн':'Investment Pipeline',
+    'Проекты, этапы отбора и источники, на которых держится решение.':'Startups, screening stages, and the evidence behind each decision.',
+    'Возможности':'Features','Что можно сделать':'What you can do','Фильтр по этапам':'Filter by stage','Стартапы':'Startups',
+    'Найдено':'Sourced','Проверка':'In review','На звонок':'Call','Без ответа':'No reply','Отложено':'On hold',
+    'Импорт таблицы':'Import spreadsheet','Экспорт':'Export','Добавить стартап':'Add startup',
+    'Поиск':'Search','Название, описание или источник':'Name, description, or source','Сектор':'Sector','Все секторы':'All sectors',
+    'Мандат':'Mandate','Все мандаты':'All mandates','Доказательства':'Evidence','Все':'All','Есть подтверждение':'Has verified evidence',
+    'Нужно проверить':'Needs verification','Нет источников':'No sources','Подтверждено':'Verified',
+    'Фоллоу-ап':'Follow-up','Сегодня':'Today','Просрочено':'Overdue','Предстоят':'Upcoming','Без даты':'No due date','Сбросить':'Reset',
+    'Подборка':'View','Текущие фильтры':'Current filters','Сохранить подборку':'Save view','Удалить подборку':'Delete view',
+    'Таблица':'Table','Канбан':'Kanban','Канбан по этапам':'Kanban by stage','Аналитика':'Analytics','Шортлист':'Shortlist',
+    'Выбрать видимые':'Select visible','Изменить выбранные':'Edit selected','Снять выбор':'Clear selection',
+    'Стартап':'Startup','Описание':'Description','Этап':'Stage','Источник':'Source','Источники':'Sources','Следующий шаг':'Next step',
+    'Импорт стартапов':'Import startups','Закрыть':'Close','Закрыть карточку':'Close startup card',
+    'CSV, XLS или XLSX. Заголовки: Стартап, Описание, Мандат, Этап, Источник, Следующий шаг. Сектор можно добавить отдельным столбцом.':
+      'CSV, XLS, or XLSX. Columns: Startup, Description, Mandate, Stage, Source, Next step. Sector is optional.',
+    'Обновлять совпадения по названию или сайту':'Update matches by name or website','Файл таблицы':'Spreadsheet file',
+    'Вставить ячейки из таблицы':'Paste cells from a spreadsheet','Строки вместе с заголовками':'Rows including headers',
+    'Проверить строки':'Validate rows','Импортировать':'Import',
+    'Вести карточку.':'Manage a startup card.','Записывать описание, источники, следующий шаг и итоги общения.':'Record the description, sources, next step, and conversation outcomes.',
+    'Планировать фоллоу-апы.':'Plan follow-ups.','Ставить дату и находить задачи на сегодня или просроченные.':'Set due dates and find tasks that are due today or overdue.',
+    'Править список целиком.':'Edit in bulk.','Выбирать несколько компаний и менять им этап, мандат или дату.':'Select companies and update their stage, mandate, or follow-up date.',
+    'Открывать подборки.':'Open saved views.','Сохранять фильтры и переключаться между таблицей и канбаном.':'Save filters and switch between the table and the Kanban board.',
+    'Загружать и выгружать таблицы.':'Import and export spreadsheets.','Проверять совпадения перед обновлением и скачивать CSV или Excel.':'Review matches before updating and download CSV or Excel files.',
+    'Проверять соответствие мандату.':'Screen for mandate fit.','Фиксировать раунд, географию, выручку и причину решения.':'Record the round, geography, revenue, and rationale.',
+    'Смотреть конверсию.':'Track conversions.','Сравнивать ответы, звонки и переходы дальше по фондам и волнам рассылки.':'Compare replies, calls, and companies that progressed by fund and outreach batch.',
+    'Готовить шортлист.':'Build a shortlist.','Собирать краткую подборку с аргументами и ссылками, затем дописывать её перед отправкой.':'Generate a shortlist with rationale and links, then edit it before sharing.',
+    'Название':'Name','Например, LvlUp без ответа':'e.g. LvlUp without a reply','Сохранить':'Save','Оставить прежний':'Keep current',
+    'Убрать дату фоллоу-апа':'Clear follow-up date','Применить':'Apply','Конверсия рассылок':'Outreach conversion','Какие карточки':'Startups to include',
+    'Все стартапы':'All startups','По текущим фильтрам':'Current filtered view','Волна':'Outreach batch','Написали':'Contacted','Ответили':'Replied','Звонок':'Call','Дальше':'Progressed',
+    'Считаю компании с отмеченным первым письмом. Ответы, звонки и переходы дальше относятся к той же волне и делятся на число компаний, которым написали.':
+      'Only startups with a logged first email are counted. Replies, calls, and progress are measured against the number contacted in the same batch.',
+    'Шортлист для инвестора':'Investor shortlist','Карточки':'Startups','Выбранные':'Selected','Текст для отправки':'Message text',
+    'Скачать текст':'Download text','Копировать':'Copy','Экспорт стартапов':'Export startups','Формат':'Format','Скачать':'Download',
+    'Карточка стартапа':'Startup card','Новый стартап':'New startup','Дата фоллоу-апа':'Follow-up date','Сайт компании':'Company website','Сайт':'Website',
+    'Проверка по мандату':'Mandate screening','Раунд':'Round','География':'Geography','Выручка и период':'Revenue and period','Выручка':'Revenue',
+    'Например, $3 млн ARR':'e.g. $3M ARR','Соответствие':'Mandate fit','Подходит':'Fits','Не подходит':'Does not fit',
+    'Аргумент или открытый вопрос':'Rationale or open question','Аргумент':'Rationale','История контактов':'Contact history',
+    'Волна рассылки':'Outreach batch','Например, LvlUp · 3 декабря':'e.g. LvlUp · 3 December','Добавить событие':'Add activity',
+    'Дата':'Date','Событие':'Activity','Заметка':'Note','Ссылка на переписку или звонок':'Link to conversation or call',
+    'Сохранить событие':'Save activity','Отмена':'Cancel','Первое письмо':'First email','Ответ':'Reply','Перешли дальше':'Progressed',
+    'Источники и подтверждения':'Sources and evidence','Что узнали, откуда и что осталось проверить.':'What you learned, where it came from, and what still needs checking.',
+    'Добавить источник':'Add source','Сохранить карточку':'Save startup','Название источника':'Source title','Новый источник':'New source',
+    'Ссылка':'Link','Что подтверждает':'What it supports','Дата проверки':'Date checked','Статус':'Status','Детали источников':'Source details',
+    'Убрать':'Remove','Изменить':'Edit','Открыть переписку или материалы':'Open conversation or materials',
+    'Не удалось открыть серверное хранилище.':'Could not open the shared workspace.',
+    'Изменения не сохранились.':'Changes could not be saved.',
+    'Карточка изменилась в другой вкладке. Обновите страницу и повторите действие.':'This startup changed in another tab. Refresh the page and try again.',
+    'Карточка с тем же названием или сайтом уже существует.':'A startup with the same name or website already exists.',
+    'В таблице больше 1 000 строк для импорта.':'The spreadsheet contains more than 1,000 import rows.',
+    'В CSV есть незакрытые кавычки.':'A quoted CSV field is missing a closing quote.',
+    'В книге Excel нет листов.':'The Excel workbook has no sheets.',
+    'Обработка Excel заняла слишком много времени. Попробуйте CSV.':'Excel processing timed out. Try a CSV file.',
+    'Не удалось обработать Excel: {0}':'Could not process the Excel file: {0}',
+    'Не удалось открыть библиотеку Excel. Попробуйте CSV.':'Could not load Excel support. Try a CSV file.',
+    'Неверное количество источников.':'Invalid number of sources.','Неверные поля источника.':'Invalid source fields.','Источник из таблицы':'Source from spreadsheet',
+    'Проверьте дату, тип и поля события. Для заметки добавьте текст или ссылку.':'Check the activity date, type, and fields. A note needs text or a link.',
+    'Проверьте столбец «{0}».':'Check the “{0}” column.','В карточке может быть до 50 событий.':'A startup can have up to 50 activities.',
+    'В карточке после объединения будет больше 50 событий.':'Merging would leave this startup with more than 50 activities.',
+    'В таблице нет строк.':'The spreadsheet has no rows.','Отсутствуют столбцы: {0}.':'Required columns are missing: {0}.',
+    'Повторяется заголовок «{0}».':'The “{0}” header appears more than once.',
+    'Можно загрузить до 1 000 стартапов за один раз.':'You can import up to 1,000 startups at a time.',
+    'заполните стартап, описание и мандат':'enter a startup name, description, and mandate','неизвестный этап «{0}»':'unknown stage “{0}”',
+    'одно из полей слишком длинное':'one of the fields is too long','Строка {0}: {1}.':'Row {0}: {1}.','Строка {0}: {1}':'Row {0}: {1}',
+    'Название и сайт указывают на разные карточки.':'The name and website match different startups.',
+    'Не указан':'Not specified','После заголовков нет данных.':'There are no data rows after the headers.',
+    'Карточек в файле: {0}.':'Startups in file: {0}.','По этим фильтрам нет карточек. Можно выбрать все стартапы.':'No startups match these filters. You can export all startups.',
+    'Ещё строк с ошибками: {0}':'Additional rows with errors: {0}','Обновление · {0}':'Update · {0}','Читаю таблицу…':'Reading spreadsheet…',
+    'К импорту: {0}. Дубли: {1}. Строки с ошибками: {2}.':'Ready to import: {0}. Duplicates: {1}. Rows with errors: {2}.',
+    'Новых: {0}. Обновлений: {1}.':'New: {0}. Updates: {1}.',
+    'Выбрано: {0}':'Selected: {0}','Выбрать {0}':'Select {0}','Этап: {0}':'Stage: {0}',
+    'Показано: {0} из {1}':'Showing {0} of {1}','Источников: {0}':'Sources: {0}','По этим фильтрам проектов нет.':'No startups match these filters.',
+    'Фоллоу-апы сегодня':'Follow-ups today','Просроченные фоллоу-апы':'Overdue follow-ups','Без названия':'Unnamed',
+    'Проценты считаются отдельно для каждой строки.':'Percentages are calculated separately for each row.',
+    'Пока нет отмеченных первых писем в этой выборке.':'No first emails have been recorded for this selection.',
+    'Мандат: {0} · {1}':'Mandate: {0} · {1}','Следующий шаг: {0}':'Next step: {0}',
+    'Компаний в подборке: {0}.':'Startups in shortlist: {0}.','В этой выборке нет карточек.':'There are no startups in this selection.',
+    'Карточка по этой ссылке не найдена в текущих данных.':'This link does not match a startup in the current workspace.',
+    'Карточки сохраняются в закрытой базе. Подборки фильтров хранятся в браузере.':'Startup records are saved in the private workspace. Saved views are stored in this browser.',
+    'Карточки и подборки хранятся в этом браузере.':'Startups and saved views are stored in this browser.',
+    'Укажите название, которого ещё нет в подборках.':'Choose a name that is not already used by a saved view.',
+    'Выбрано карточек: {0}.':'Startups selected: {0}.','Выберите, что нужно изменить.':'Choose which fields to change.','Обновлено карточек: {0}.':'Startups updated: {0}.',
+    'Текст скопирован.':'Text copied.','Текст выделен. Его можно скопировать вручную.':'Text selected. You can copy it manually.',
+    'Размер файла должен быть не больше 8 МБ.':'The file must be 8 MB or smaller.','Выберите CSV, XLS или XLSX.':'Choose a CSV, XLS, or XLSX file.',
+    'Добавлено: {0}. Обновлено: {1}. Дубли: {2}. Строки с ошибками: {3}.':'Added: {0}. Updated: {1}. Duplicates: {2}. Rows with errors: {3}.',
+    'Проверьте таблицу заново.':'Validate the spreadsheet again.','Готовлю Excel…':'Preparing Excel file…','Экспортировано карточек: {0}.':'Startups exported: {0}.',
+    'Сохраните или отмените открытое событие.':'Save or cancel the open activity.',
+    'Заполните обязательные поля. Если указываете ссылку, используйте http или https.':'Fill in the required fields. Links must use HTTP or HTTPS.',
+    'Сохранено: {0}.':'Saved: {0}.','Проверьте заполнение полей.':'Check the required fields.','Проверьте ссылки.':'Check the links.',
+    'Проверьте ссылку, дату и статус источника.':'Check the source link, date, and status.','Проверьте поля карточки.':'Check the startup fields.',
+    'Проверьте дату или соответствие мандату.':'Check the date or mandate fit.','Можно сохранить до 50 событий на карточку.':'A startup can have up to 50 activities.',
+    'Проверьте дату и поля события.':'Check the activity date and fields.','Ожидается JSON.':'The server expects JSON.','Слишком большой запрос.':'The request is too large.',
+    'Можно изменить от 1 до 1 000 карточек за раз.':'You can update between 1 and 1,000 startups at a time.',
+    'Неверный идентификатор карточки.':'Invalid startup ID.','В запросе повторяются карточки.':'The request contains duplicate startups.',
+    'Карточка изменилась. Обновите данные и повторите действие.':'This startup has changed. Refresh the data and try again.',
+    'Данные не записались. Повторите попытку.':'The changes could not be saved. Try again.','Войдите в рабочую базу.':'Sign in to the workspace.',
+    'Изменение из другого сайта отклонено.':'The change from another site was rejected.',
+    'Маршрут не найден.':'The requested endpoint was not found.'
+  };
+  const languageKey='scout-pipeline-language';
+  let language='ru';
+  try {if(localStorage.getItem(languageKey)==='en') language='en';} catch {}
+  const tr=(message,...values)=>{
+    const template=language==='en'&&Object.hasOwn(english,message)?english[message]:message;
+    return values.length?template.replace(/\{(\d+)\}/g,(_,index)=>values[index]):template;
+  };
+  const staticTranslations=[];
+  for(const element of document.querySelectorAll('body *:not(script)')) {
+    for(const node of element.childNodes) {
+      if(node.nodeType!==3||!Object.hasOwn(english,node.data.trim())) continue;
+      const original=node.data,label=original.trim();
+      staticTranslations.push(()=>{node.data=original.replace(label,()=>tr(label));});
+    }
+    for(const attr of ['aria-label','placeholder']) {
+      const label=element.getAttribute(attr);
+      if(Object.hasOwn(english,label)) staticTranslations.push(()=>element.setAttribute(attr,tr(label)));
+    }
+  }
   const stages = [
     ['new','Найдено'],['review','Проверка'],['call','На звонок'],['no-reply','Без ответа'],['pass','Отложено']
   ];
@@ -299,9 +429,20 @@
   ]);
   const sourcesColumn = 'Детали источников';
   const normalize = value => String(value??'').normalize('NFKC').trim().toLocaleLowerCase('ru').replace(/ё/g,'е').replace(/\s+/g,' ');
-  const stageAliases = new Map(stages.flatMap(([key,label])=>[[key,key],[normalize(label),key]]));
+  const stageAliases = new Map(stages.flatMap(([key,label])=>[[key,key],[normalize(label),key],[normalize(english[label]),key]]));
   stageAliases.set('нет ответа','no-reply');
   stageAliases.set('no reply','no-reply');
+  const columnAliases=new Map([...columns.keys(),'Сектор',sourcesColumn,activityColumn,...detailFields.keys()].map(name=>[normalize(english[name]),normalize(name)]));
+  function normalizeHeader(value) {
+    const name=normalize(value);
+    if(name.startsWith(normalize(english[activityColumn])+' ')) return normalize(activityColumn)+name.slice(english[activityColumn].length);
+    return columnAliases.get(name)??name;
+  }
+  let noticeMessage='';
+  let noticeArgs=[];
+  function notice(message,...args) {
+    noticeMessage=message;noticeArgs=args;$('notice').textContent=tr(message,...args);
+  }
 
   const today = () => new Date().toLocaleDateString('sv-SE');
   const dateValid = value => /^\d{4}-\d{2}-\d{2}$/.test(value)&&!Number.isNaN(Date.parse(value))&&new Date(value).toISOString().slice(0,10)===value;
@@ -390,13 +531,13 @@
     const runner=`onmessage=event=>{
       try {
         importScripts('https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js');
-        const {operation,input}=event.data;
+        const {operation,input,locale}=event.data;
         if(operation==='export') {
           const sheet=XLSX.utils.aoa_to_sheet(input);
-          sheet['!cols']=input[0].map((name,index)=>({wch:[28,64,22,17,40,43,22][index]??25,hidden:name==='Детали источников'||name.startsWith('История контактов')}));
+          sheet['!cols']=input[0].map((name,index)=>({wch:[28,64,22,17,40,43,22][index]??25,hidden:['Детали источников','Source details'].includes(name)||/^(История контактов|Contact history)/.test(name)}));
           sheet['!autofilter']={ref:sheet['!ref']};
           const book=XLSX.utils.book_new();
-          XLSX.utils.book_append_sheet(book,sheet,'Стартапы');
+          XLSX.utils.book_append_sheet(book,sheet,locale==='en'?'Startups':'Стартапы');
           const file=XLSX.write(book,{bookType:'xlsx',type:'array',compression:true});
           postMessage({value:file});
           return;
@@ -408,7 +549,7 @@
         const rows=XLSX.utils.sheet_to_json(sheet,{header:1,raw:true,defval:'',blankrows:true});
         const origin=sheet['!ref']?XLSX.utils.decode_range(sheet['!ref']).s:{r:0,c:0};
         const headAt=rows.findIndex(row=>row.some(v=>String(v).trim()));
-        const col=rows[headAt]?.findIndex(v=>String(v).trim().toLowerCase()==='источник')??-1;
+        const col=rows[headAt]?.findIndex(v=>['источник','source'].includes(String(v).trim().toLowerCase()))??-1;
         if(col>=0) for(let r=headAt+1;r<rows.length;r++) {
           const link=sheet[XLSX.utils.encode_cell({r:r+origin.r,c:col+origin.c})]?.l?.Target;
           if(typeof link==='string'&&/^https?:/i.test(link)) rows[r][col]=link;
@@ -423,9 +564,9 @@
       const timeout=setTimeout(()=>{cleanup();reject(Error('Обработка Excel заняла слишком много времени. Попробуйте CSV.'));},15000);
       try {
         worker=new Worker(workerUrl);
-        worker.onmessage=({data})=>{cleanup();if(data.error) reject(Error('Не удалось обработать Excel: '+data.error));else resolve(data.value);};
+        worker.onmessage=({data})=>{cleanup();if(data.error) reject(Error(tr('Не удалось обработать Excel: {0}',tr(data.error))));else resolve(data.value);};
         worker.onerror=()=>{cleanup();reject(Error('Не удалось открыть библиотеку Excel. Попробуйте CSV.'));};
-        worker.postMessage({operation,input},transfer);
+        worker.postMessage({operation,input,locale:language},transfer);
       } catch(error) {cleanup();reject(error);}
     });
   }
@@ -459,7 +600,7 @@
       const value=read(head.indexOf(normalize(label)));
       if(!value) continue;
       if(value.length>max||(key==='website'&&!checkedUrl(value))||(key==='followUp'&&!dateValid(value))||
-        (key==='fit'&&!['fit','pass'].includes(value))) throw Error('Проверьте столбец «'+label+'».');
+        (key==='fit'&&!['fit','pass'].includes(value))) throw Error(tr('Проверьте столбец «{0}».',tr(label)));
       details[key]=key==='website'?checkedUrl(value):value;
     }
     const part=head.indexOf(normalize(activityColumn));
@@ -499,11 +640,11 @@
   function validateImport(rows) {
     const headAt=rows.findIndex(r=>r.some(v=>String(v??'').trim()));
     if(headAt<0) throw Error('В таблице нет строк.');
-    const head=rows[headAt].map(normalize);
+    const head=rows[headAt].map(normalizeHeader);
     const recognized=new Map([...columns].map(([label,key])=>[key,head.indexOf(normalize(label))]));
     const missing=[...columns].filter(([,key])=>recognized.get(key)<0).map(([label])=>label);
-    if(missing.length) throw Error('Отсутствуют столбцы: '+missing.join(', ')+'.');
-    for(const label of columns.keys()) if(head.filter(value=>value===normalize(label)).length>1) throw Error('Повторяется заголовок «'+label+'».');
+    if(missing.length) throw Error(tr('Отсутствуют столбцы: {0}.',missing.map(label=>tr(label)).join(', ')));
+    for(const label of columns.keys()) if(head.filter(value=>value===normalize(label)).length>1) throw Error(tr('Повторяется заголовок «{0}».',tr(label)));
     const sectorColumn=head.indexOf('сектор');
     const detailsColumn=head.indexOf(normalize(sourcesColumn));
     const items=[],errors=[],changes=[];
@@ -522,10 +663,10 @@
       const get=(i,trim=true)=>trim?String(row[i]??'').trim():String(row[i]??'');
       const val=Object.fromEntries([...recognized].map(([key,index])=>[key,get(index)]));
       const status=stageAliases.get(normalize(val.status));
-      const issue=!val.name||!val.description||!val.mandate?'заполните стартап, описание и мандат':
-        !status?'неизвестный этап «'+val.status+'»':
-        (val.name.length>100||val.description.length>1200||val.mandate.length>100||val.next.length>300||get(sectorColumn).length>80||(!get(detailsColumn)&&val.source.length>800))?'одно из полей слишком длинное':null;
-      if(issue) {errors.push('Строка '+(ri+1)+': '+issue+'.');continue;}
+      const issue=!val.name||!val.description||!val.mandate?tr('заполните стартап, описание и мандат'):
+        !status?tr('неизвестный этап «{0}»',val.status):
+        (val.name.length>100||val.description.length>1200||val.mandate.length>100||val.next.length>300||get(sectorColumn).length>80||(!get(detailsColumn)&&val.source.length>800))?tr('одно из полей слишком длинное'):null;
+      if(issue) {errors.push(tr('Строка {0}: {1}.',ri+1,issue));continue;}
       try {
         const details=detailsFromRow(get,head);
         const draft={id:identity(),rev:0,name:val.name,description:val.description,mandate:val.mandate,status,sector:get(sectorColumn),next:val.next,
@@ -539,10 +680,10 @@
           const {updated,fields}=importUpdate(old,draft);
           if(!fields.length) {duplicates++;continue;}
           items.push(updated);taken.add(old.id);
-          changes.push(old.name+' · '+fields.map(key=>changeLabels[key]).join(', '));
+          changes.push(old.name+' · '+fields.map(key=>tr(changeLabels[key])).join(', '));
         } else {items.push({...draft,sector:draft.sector||'Не указан'});added++;}
         keys.forEach(key=>taken.add(key));
-      } catch(error) {errors.push('Строка '+(ri+1)+': '+error.message);}
+      } catch(error) {errors.push(tr('Строка {0}: {1}',ri+1,tr(error.message)));}
     }
     if(!count) throw Error('После заголовков нет данных.');
     return {items,errors,duplicates,added,changes};
@@ -550,10 +691,10 @@
   function rowsForExport() {return $('export-scope').value==='all'?records:filtered();}
   function exportTable(items) {
     const activityParts=items.map(row=>row.activity?.length?JSON.stringify(row.activity).match(/[\s\S]{1,12000}/gu):[]);
-    const activityHeaders=Array.from({length:Math.max(1,...activityParts.map(parts=>parts.length))},(_,index)=>activityColumn+(index?' '+(index+1):''));
-    const headers=[...columns.keys(),'Сектор',sourcesColumn,...detailFields.keys(),...activityHeaders];
+    const activityHeaders=Array.from({length:Math.max(1,...activityParts.map(parts=>parts.length))},(_,index)=>tr(activityColumn)+(index?' '+(index+1):''));
+    const headers=[...[...columns.keys(),'Сектор',sourcesColumn,...detailFields.keys()].map(name=>tr(name)),...activityHeaders];
     return [headers,...items.map((row,index)=>[
-      row.name,row.description,row.mandate,labels[row.status],row.sources.map(source=>source.url||source.title).join('\n'),
+      row.name,row.description,row.mandate,tr(labels[row.status]),row.sources.map(source=>source.url||source.title).join('\n'),
       row.next,row.sector,row.sources.length?JSON.stringify(row.sources):'',...Array.from(detailFields.values(),([key])=>row[key]),
       ...activityHeaders.map((_,column)=>activityParts[index][column]&&((column?'~':'')+activityParts[index][column]))
     ].map(value=>String(value??'')))];
@@ -567,7 +708,7 @@
   }
   function exportPanel() {
     const total=rowsForExport().length;
-    $('export-status').textContent=total?'Карточек в файле: '+total+'.':'По этим фильтрам нет карточек. Можно выбрать все стартапы.';
+    $('export-status').textContent=total?tr('Карточек в файле: {0}.',total):tr('По этим фильтрам нет карточек. Можно выбрать все стартапы.');
     $('export-confirm').disabled=exporting||!total;
   }
   function downloadExport(data,type,name) {
@@ -577,11 +718,11 @@
     setTimeout(()=>URL.revokeObjectURL(url),1500);
   }
   function importPreview(status,items=[],errors=[],changes=[]) {
-    $('import-status').textContent=status;
+    $('import-status').textContent=tr(status);
     $('import-errors').replaceChildren(...errors.slice(0,8).map(item=>text('li',item)));
-    if(errors.length>8) $('import-errors').append(text('li','Ещё строк с ошибками: '+(errors.length-8)));
-    $('import-preview').replaceChildren(...(changes.length?changes.slice(0,5).map(item=>text('li','Обновление · '+item,'review-changes')):
-      items.slice(0,5).map(item=>text('li',item.name+' · '+labels[item.status]))));
+    if(errors.length>8) $('import-errors').append(text('li',tr('Ещё строк с ошибками: {0}',errors.length-8)));
+    $('import-preview').replaceChildren(...(changes.length?changes.slice(0,5).map(item=>text('li',tr('Обновление · {0}',item),'review-changes')):
+      items.slice(0,5).map(item=>text('li',item.name+' · '+tr(labels[item.status])))));
     $('import-confirm').disabled=importing||!items.length;
   }
   async function prepareImport(read) {
@@ -594,8 +735,8 @@
       const {items,errors,duplicates,added,changes}=validateImport(rows);
       importRows=items;
       importSkipped={duplicates,errors:errors.length,added,updated:changes.length};
-      const summary=`К импорту: ${items.length}. Дубли: ${duplicates}. Строки с ошибками: ${errors.length}.`;
-      importPreview(changes.length?summary+` Новых: ${added}. Обновлений: ${changes.length}.`:summary,items,errors,changes);
+      const summary=tr('К импорту: {0}. Дубли: {1}. Строки с ошибками: {2}.',items.length,duplicates,errors.length);
+      importPreview(changes.length?summary+' '+tr('Новых: {0}. Обновлений: {1}.',added,changes.length):summary,items,errors,changes);
     } catch(error) {if(version===importVersion) importPreview(error.message);}
   }
   function proofFor(record) {
@@ -610,8 +751,9 @@
   function dueText(row) {
     const due=dueFor(row);
     if(due==='unset') return null;
-    const date=row.followUp.split('-').reverse().join('.');
-    return text('span',(due==='overdue'?'Просрочено · ':due==='today'?'Сегодня · ':'Фоллоу-ап · ')+date,'secondary'+(due==='upcoming'?'':' due'));
+    const date=language==='en'&&dateValid(row.followUp)?new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeZone:'UTC'}).format(new Date(row.followUp)):row.followUp.split('-').reverse().join('.');
+    const label=due==='overdue'?'Просрочено':due==='today'?'Сегодня':'Фоллоу-ап';
+    return text('span',tr(label)+' · '+date,'secondary'+(due==='upcoming'?'':' due'));
   }
   function filtered(excludeStage=false) {
     const query=normalize($('search').value),day=today();
@@ -628,7 +770,7 @@
     const old=$(id).value;
     const empty=$(id).options[0];
     const values=[...new Set(records.map(row=>row[key]))].sort((a,b)=>a.localeCompare(b,'ru'));
-    $(id).replaceChildren(empty,...values.map(value=>new Option(value,value)));
+    $(id).replaceChildren(empty,...values.map(value=>new Option(key==='sector'&&value==='Не указан'?tr(value):value,value)));
     if(values.includes(old)) $(id).value=old;
   }
   function selectionControls(shown=filtered()) {
@@ -636,12 +778,12 @@
     $('select-shown').checked=shown.length>0&&count===shown.length;
     $('select-shown').indeterminate=count>0&&count<shown.length;
     $('select-shown').disabled=!shown.length;
-    $('selected-count').textContent='Выбрано: '+selected.size;
+    $('selected-count').textContent=tr('Выбрано: {0}',selected.size);
     for(const id of ['selected-count','open-batch','clear-selection']) $(id).hidden=!selected.size;
   }
   function selectRecord(row) {
     const input=document.createElement('input');input.type='checkbox';input.className='record-select';input.checked=selected.has(row.id);
-    input.setAttribute('aria-label','Выбрать '+row.name);
+    input.setAttribute('aria-label',tr('Выбрать {0}',row.name));
     input.addEventListener('change',()=>{
       if(input.checked) selected.add(row.id);else selected.delete(row.id);
       selectionControls();
@@ -657,9 +799,9 @@
     try {
       const saved=await saveRecord({...row,status});
       records=records.map(item=>item.id===saved.id?saved:item);
-      $('notice').textContent=saved.name+' · '+labels[status];
+      notice('Сохранено: {0}.',saved.name);
     } catch(error) {
-      $('notice').textContent=error.message;
+      notice(error.message);
       records=await readRecords().catch(()=>records);
     } finally {changing=false;render();}
   }
@@ -667,7 +809,7 @@
     $('board').replaceChildren(...stages.map(([id,label])=>{
       const lane=text('section','','lane');
       const cards=shown.filter(row=>row.status===id);
-      lane.append(text('h3',label+' · '+cards.length));
+      lane.append(text('h3',tr(label)+' · '+cards.length));
       lane.addEventListener('dragover',event=>{if(dragging){event.preventDefault();lane.classList.add('over');}});
       lane.addEventListener('dragleave',event=>{if(!lane.contains(event.relatedTarget)) lane.classList.remove('over');});
       lane.addEventListener('drop',event=>{
@@ -679,8 +821,8 @@
         card.addEventListener('dragstart',event=>{dragging=row.id;event.dataTransfer.setData('text/plain',row.name);event.dataTransfer.effectAllowed='move';});
         card.addEventListener('dragend',()=>{dragging='';});
         const heading=document.createElement('div');heading.append(cardLink(row),selectRecord(row));
-        const status=document.createElement('select');status.append(...stages.map(([key,value])=>new Option(value,key)));status.value=row.status;
-        status.setAttribute('aria-label','Этап: '+row.name);status.addEventListener('change',()=>void moveCard(row,status.value));
+        const status=document.createElement('select');status.append(...stages.map(([key,value])=>new Option(tr(value),key)));status.value=row.status;
+        status.setAttribute('aria-label',tr('Этап: {0}',row.name));status.addEventListener('change',()=>void moveCard(row,status.value));
         card.append(heading,text('p',row.mandate,'secondary'),text('p',row.next||'','secondary'));
         const due=dueText(row);if(due) card.append(due);
         card.append(status);return card;
@@ -694,12 +836,12 @@
     $('stages').replaceChildren(...stages.map(([id,label])=>{
       const button=text('button','', 'stage');
       button.type='button';button.dataset.stage=id;button.setAttribute('aria-pressed',String(stage===id));
-      button.append(text('span',label),text('strong',byStage.filter(x=>x.status===id).length));
+      button.append(text('span',tr(label)),text('strong',byStage.filter(x=>x.status===id).length));
       button.onclick=()=>{stage=stage===id?'':id;filtersChanged();$('stages').querySelector('[data-stage="'+id+'"]').focus();};
       return button;
     }));
     const shown=filtered();
-    $('count').textContent='Показано: '+shown.length+' из '+records.length+(stage?' · '+labels[stage]:'');
+    $('count').textContent=tr('Показано: {0} из {1}',shown.length,records.length)+(stage?' · '+tr(labels[stage]):'');
     selectionControls(shown);
     $('table-pane').hidden=boardMode;$('board').hidden=!boardMode;
     $('table-mode').setAttribute('aria-pressed',String(!boardMode));$('board-mode').setAttribute('aria-pressed',String(boardMode));
@@ -707,19 +849,19 @@
     $('rows').replaceChildren(...shown.map(row=>{
       const line=document.createElement('tr');
       const name=document.createElement('td');
-      name.append(cardLink(row),selectRecord(row),text('span',row.sector,'secondary'));
+      name.append(cardLink(row),selectRecord(row),text('span',row.sector==='Не указан'?tr(row.sector):row.sector,'secondary'));
       const status=document.createElement('td');
-      status.append(text('span',labels[row.status],'tag status-'+row.status));
+      status.append(text('span',tr(labels[row.status]),'tag status-'+row.status));
       const evidence=document.createElement('td');
       const [kind,label]=proofFor(row);
-      evidence.append(text('span',label,'tag evidence-'+kind));
-      if(row.sources.length) evidence.append(text('span','Источников: '+row.sources.length,'secondary'));
+      evidence.append(text('span',tr(label),'tag evidence-'+kind));
+      if(row.sources.length) evidence.append(text('span',tr('Источников: {0}',row.sources.length),'secondary'));
       const next=text('td',row.next||'');const due=dueText(row);if(due) next.append(due);
       line.append(name,text('td',row.description),text('td',row.mandate),status,evidence,next);
       return line;
     }));
     if(!shown.length) {
-      const tr=document.createElement('tr');const cell=text('td','По этим фильтрам проектов нет.','empty');cell.colSpan=6;tr.append(cell);$('rows').append(tr);
+      const line=document.createElement('tr');const cell=text('td',tr('По этим фильтрам проектов нет.'),'empty');cell.colSpan=6;line.append(cell);$('rows').append(line);
     }
   }
   function checkedUrl(value) {
@@ -735,7 +877,7 @@
     catch {return [];}
   }
   function renderViews() {
-    $('views').replaceChildren(new Option('Текущие фильтры',''),...[...standardViews,...storedViews()].map(view=>new Option(view.name,view.id)));
+    $('views').replaceChildren(new Option(tr('Текущие фильтры'),''),...standardViews.map(view=>new Option(tr(view.name),view.id)),...storedViews().map(view=>new Option(view.name,view.id)));
     $('views').value=currentView;
     $('remove-view').hidden=!currentView||standardViews.some(view=>view.id===currentView);
   }
@@ -770,38 +912,38 @@
         for(const kind of ['reply','call','advanced']) if(cohort.events.has(kind)) group[kind]++;
       }
     }
-    const fmt=new Intl.NumberFormat('ru-RU',{style:'percent',maximumFractionDigits:1});
+    const fmt=new Intl.NumberFormat(language,{style:'percent',maximumFractionDigits:1});
     $('metrics').replaceChildren(...[...groups.values()].sort((a,b)=>`${a.fund} ${a.batch}`.localeCompare(`${b.fund} ${b.batch}`,'ru')).map(group=>{
-      const tr=document.createElement('tr');
-      tr.append(...[group.fund,group.batch,group.sent,...['reply','call','advanced'].map(kind=>fmt.format(group[kind]/group.sent))].map(value=>text('td',value)));
-      return tr;
+      const line=document.createElement('tr');
+      line.append(...[group.fund,group.batch==='Без названия'?tr(group.batch):group.batch,group.sent,...['reply','call','advanced'].map(kind=>fmt.format(group[kind]/group.sent))].map(value=>text('td',value)));
+      return line;
     }));
-    $('metrics-note').textContent=groups.size?'Проценты считаются отдельно для каждой строки.':'Пока нет отмеченных первых писем в этой выборке.';
+    $('metrics-note').textContent=tr(groups.size?'Проценты считаются отдельно для каждой строки.':'Пока нет отмеченных первых писем в этой выборке.');
   }
   function updateShortlist() {
     const list=$('shortlist-scope').value==='selected'?records.filter(row=>selected.has(row.id)):filtered();
     $('shortlist-text').value=list.map((row,index)=>{
       const screening=[row.round,row.region,row.revenue].filter(Boolean).join(' · ');
-      const lines=[`${index+1}. ${row.name}${row.website?' ('+row.website+')':''}`,row.description,`Мандат: ${row.mandate} · ${labels[row.status]||row.status}`];
+      const lines=[`${index+1}. ${row.name}${row.website?' ('+row.website+')':''}`,row.description,tr('Мандат: {0} · {1}',row.mandate,tr(labels[row.status]||row.status))];
       if(screening) lines.push(screening);
       if(row.reason) lines.push(row.reason);
       for(const source of row.sources) lines.push(`- ${source.title}: ${source.claim}${source.url?' ('+source.url+')':''}`);
-      if(row.next) lines.push('Следующий шаг: '+row.next);
+      if(row.next) lines.push(tr('Следующий шаг: {0}',row.next));
       return lines.join('\n');
     }).join('\n\n');
-    $('shortlist-status').textContent=list.length?'Компаний в подборке: '+list.length+'.':'В этой выборке нет карточек.';
+    $('shortlist-status').textContent=list.length?tr('Компаний в подборке: {0}.',list.length):tr('В этой выборке нет карточек.');
   }
   function renderActivity() {
     const sorted=activityDrafts.map((event,index)=>({event,index})).sort((a,b)=>b.event.date.localeCompare(a.event.date)||b.index-a.index);
     $('activity-list').replaceChildren(...sorted.map(({event,index})=>{
       const card=text('article','','activity-card');
-      card.append(text('strong',activityKinds.get(event.kind)+' · '+event.date));
+      card.append(text('strong',tr(activityKinds.get(event.kind))+' · '+event.date));
       const metadata=[event.fund,event.batch].filter(Boolean).join(' · ');if(metadata) card.append(text('p',metadata,'secondary'));
       if(event.note) card.append(text('p',event.note));
-      if(event.url) {const link=text('a','Открыть переписку или материалы');link.href=event.url;link.target='_blank';link.rel='noopener noreferrer';card.append(link);}
+      if(event.url) {const link=text('a',tr('Открыть переписку или материалы'));link.href=event.url;link.target='_blank';link.rel='noopener noreferrer';card.append(link);}
       const actions=text('div','','actions');
-      const edit=text('button','Изменить','quiet mini');edit.type='button';edit.onclick=()=>editActivity(index);
-      const remove=text('button','Убрать','quiet mini danger');remove.type='button';remove.onclick=()=>{activityDrafts.splice(index,1);cancelActivity();renderActivity();};
+      const edit=text('button',tr('Изменить'),'quiet mini');edit.type='button';edit.onclick=()=>editActivity(index);
+      const remove=text('button',tr('Убрать'),'quiet mini danger');remove.type='button';remove.onclick=()=>{activityDrafts.splice(index,1);cancelActivity();renderActivity();};
       actions.append(edit,remove);card.append(actions);return card;
     }));
     $('new-activity').disabled=activityDrafts.length>=50;
@@ -815,10 +957,10 @@
     for(const [field,key] of [['date','date'],['kind','kind'],['fund','fund'],['batch','batch'],['note','note'],['link','url']]) $('activity-'+field).value=event[key];
     activityIndex=index;$('activity-editor').hidden=false;$('activity-error').textContent='';$('activity-date').focus();
   }
-  function field(label,element) { const n=text('label',label);n.append(element);return n; }
+  function field(label,element) { const n=text('label',tr(label));n.append(element);return n; }
   function updateField(item,key,kind,options) {
     const n=document.createElement(kind);
-    if(kind==='select') n.append(...options.map(([a,b])=>new Option(b,a)));
+    if(kind==='select') n.append(...options.map(([a,b])=>new Option(tr(b),a)));
     else {n.type=options;n.required=key!=='url';n.maxLength=key==='url'?800:300;}
     n.value=item[key];n.addEventListener('input',()=>{item[key]=n.value;});
     return n;
@@ -827,10 +969,10 @@
     $('sources').replaceChildren(...sourceDrafts.map((item,index)=>{
       const box=document.createElement('div');box.className='source';
       const heading=document.createElement('div');heading.className='source-summary';
-      const url=checkedUrl(item.url);const caption=item.title||'Новый источник';
+      const url=checkedUrl(item.url);const caption=item.title||tr('Новый источник');
       const name=text(url?'a':'span',caption);
       if(url){name.href=url;name.target='_blank';name.rel='noopener noreferrer';}
-      const remove=text('button','Убрать','quiet danger');remove.type='button';
+      const remove=text('button',tr('Убрать'),'quiet danger');remove.type='button';
       remove.onclick=()=>{sourceDrafts.splice(index,1);renderSources();};
       heading.append(name,remove);
       box.append(heading,field('Название источника',updateField(item,'title','input','text')),
@@ -844,9 +986,9 @@
   }
   function openCard(id,updateHash=false) {
     const row=records.find(record=>record.id===id);
-    if(id&&!row){$('notice').textContent='Карточка по этой ссылке не найдена в текущих данных.';return;}
+    if(id&&!row){notice('Карточка по этой ссылке не найдена в текущих данных.');return;}
     currentId=id;currentRevision=row?.rev??0;
-    $('drawer-title').textContent=row?.name??'Новый стартап';
+    $('drawer-title').textContent=row?.name??tr('Новый стартап');
     for(const [el,key] of [['name','name'],['record-sector','sector'],['record-mandate','mandate'],['description','description'],['next','next'],['status','status']]) $(el).value=row?.[key]??(key==='status'?'new':'');
     sourceDrafts=structuredClone(row?.sources??[]);
     for(const [key,el] of detailFields.values()) $(el).value=row?.[key]??'';
@@ -857,12 +999,29 @@
     if(updateHash) history.replaceState(null,'',location.pathname+location.search+(id?'#'+encodeURIComponent(id):''));
   }
   function fromHash(){try{return decodeURIComponent(location.hash.slice(1));}catch{return '';}}
-  $('status').append(...stages.map(([id,label])=>new Option(label,id)));
-  $('batch-stage').append(...stages.map(([id,label])=>new Option(label,id)));
-  $('activity-kind').append(...Array.from(activityKinds,([id,label])=>new Option(label,id)));
+  function renderLanguage() {
+    document.documentElement.lang=language;
+    document.title=tr('Воронка стартапов');
+    staticTranslations.forEach(update=>update());
+    for(const id of ['ru','en']) $('language-'+id).setAttribute('aria-pressed',String(id===language));
+    const options=[['status',stages],['batch-stage',[['','Оставить прежний'],...stages]],['activity-kind',activityKinds]];
+    for(const [id,items] of options) {
+      const select=$(id),value=select.value;
+      select.replaceChildren(...Array.from(items,([key,label])=>new Option(tr(label),key)));
+      if(Array.from(items,([key])=>key).includes(value)) select.value=value;
+    }
+    $('workspace-mode').textContent=tr(hosted?'Карточки сохраняются в закрытой базе. Подборки фильтров хранятся в браузере.':'Карточки и подборки хранятся в этом браузере.');
+    notice(noticeMessage,...noticeArgs);
+    renderViews();render();
+  }
+  for(const id of ['ru','en']) $('language-'+id).onclick=()=>{
+    if(id===language) return;
+    language=id;
+    try {localStorage.setItem(languageKey,id);} catch {}
+    renderLanguage();
+  };
   for(const id of ['features','view','batch','analytics','shortlist']) $('close-'+id).onclick=()=>$(id+'-dialog').close();
   $('open-features').onclick=()=>$('features-dialog').showModal();
-  $('workspace-mode').textContent=hosted?'Карточки сохраняются в закрытой базе. Подборки фильтров хранятся в браузере.':'Карточки и подборки хранятся в этом браузере.';
   $('views').addEventListener('change',()=>applyView($('views').value));
   $('save-view').onclick=()=>{
     $('view-name').value='';$('view-error').textContent='';$('view-dialog').showModal();
@@ -871,19 +1030,19 @@
     event.preventDefault();
     const name=$('view-name').value.trim(),views=storedViews();
     if(!name||[...views,...standardViews].some(view=>normalize(view.name)===normalize(name))) {
-      $('view-error').textContent='Укажите название, которого ещё нет в подборках.';return;
+      $('view-error').textContent=tr('Укажите название, которого ещё нет в подборках.');return;
     }
     const view={id:identity(),name,stage,filters:Object.fromEntries(filterIds.map(key=>[key,$(key).value]))};
     try {
       localStorage.setItem(viewsKey,JSON.stringify([...views,view]));
       currentView=view.id;renderViews();$('view-dialog').close();
-    } catch(error) {$('view-error').textContent=error.message;}
+    } catch(error) {$('view-error').textContent=tr(error.message);}
   });
   $('remove-view').onclick=()=>{
     try {
       localStorage.setItem(viewsKey,JSON.stringify(storedViews().filter(view=>view.id!==currentView)));
       currentView='';renderViews();
-    } catch(error) {$('notice').textContent=error.message;}
+    } catch(error) {notice(error.message);}
   };
   $('table-mode').onclick=()=>{boardMode=false;render();};
   $('board-mode').onclick=()=>{boardMode=true;render();};
@@ -897,7 +1056,7 @@
   $('open-batch').onclick=()=>{
     for(const id of ['batch-stage','batch-mandate','batch-date']) $(id).value='';
     $('batch-clear-date').checked=false;$('batch-date').disabled=false;$('batch-error').textContent='';
-    $('batch-count').textContent='Выбрано карточек: '+selected.size+'.';
+    $('batch-count').textContent=tr('Выбрано карточек: {0}.',selected.size);
     $('batch-dialog').showModal();
   };
   $('batch-clear-date').addEventListener('change',()=>{$('batch-date').disabled=$('batch-clear-date').checked;});
@@ -908,14 +1067,14 @@
     if($('batch-mandate').value.trim()) updates.mandate=$('batch-mandate').value.trim();
     if($('batch-date').value||$('batch-clear-date').checked) updates.followUp=$('batch-clear-date').checked?'':$('batch-date').value;
     const items=records.filter(row=>selected.has(row.id)&&Object.keys(updates).some(key=>(row[key]??'')!==updates[key]));
-    if(!items.length) {$('batch-error').textContent='Выберите, что нужно изменить.';return;}
+    if(!items.length) {$('batch-error').textContent=tr('Выберите, что нужно изменить.');return;}
     changing=true;$('batch-confirm').disabled=true;
     try {
       await saveBatch(items.map(row=>({...row,...updates})));
       records=await readRecords();selected.clear();render();$('batch-dialog').close();
-      $('notice').textContent='Обновлено карточек: '+items.length+'.';
+      notice('Обновлено карточек: {0}.',items.length);
     } catch(error) {
-      $('batch-error').textContent=error.message;
+      $('batch-error').textContent=tr(error.message);
       records=await readRecords().catch(()=>records);render();
     } finally {changing=false;$('batch-confirm').disabled=false;}
   });
@@ -929,8 +1088,8 @@
   $('shortlist-scope').addEventListener('change',updateShortlist);
   $('copy-shortlist').onclick=async()=>{
     const content=$('shortlist-text').value.trim();if(!content) return;
-    try {await navigator.clipboard.writeText(content);$('shortlist-status').textContent='Текст скопирован.';}
-    catch {$('shortlist-text').select();$('shortlist-status').textContent='Текст выделен. Его можно скопировать вручную.';}
+    try {await navigator.clipboard.writeText(content);$('shortlist-status').textContent=tr('Текст скопирован.');}
+    catch {$('shortlist-text').select();$('shortlist-status').textContent=tr('Текст выделен. Его можно скопировать вручную.');}
   };
   $('download-shortlist').onclick=()=>{
     const content=$('shortlist-text').value.trim();
@@ -944,7 +1103,7 @@
       const entry=cleanActivity({date:get('date'),kind:get('kind'),fund:get('fund'),batch:get('batch'),note:get('note'),url:get('link')});
       if(activityIndex<0) activityDrafts.push(entry);else activityDrafts[activityIndex]=entry;
       cancelActivity();renderActivity();
-    } catch(error) {$('activity-error').textContent=error.message;}
+    } catch(error) {$('activity-error').textContent=tr(error.message);}
   };
   $('add').onclick=()=>openCard(null,true);
   $('close').onclick=()=>$('detail').close();
@@ -976,10 +1135,10 @@
       records=await readRecords();
       applyView('');
       importRows=[];$('import-dialog').close();
-      $('notice').textContent=`Добавлено: ${importSkipped.added}. Обновлено: ${importSkipped.updated}. Дубли: ${importSkipped.duplicates}. Строки с ошибками: ${importSkipped.errors}.`;
+      notice('Добавлено: {0}. Обновлено: {1}. Дубли: {2}. Строки с ошибками: {3}.',importSkipped.added,importSkipped.updated,importSkipped.duplicates,importSkipped.errors);
     } catch(error) {
       records=await readRecords().catch(()=>records);
-      render();importRows=[];$('import-status').textContent=error.message+' Проверьте таблицу заново.';
+      render();importRows=[];$('import-status').textContent=tr(error.message)+' '+tr('Проверьте таблицу заново.');
     }
     finally {
       importing=false;
@@ -1007,13 +1166,13 @@
     try {
       if(format==='csv') downloadExport(exportCsv(table),'text/csv;charset=utf-8',filename);
       else {
-        $('export-status').textContent='Готовлю Excel…';
+        $('export-status').textContent=tr('Готовлю Excel…');
         const file=await excelOperation('export',table);
         downloadExport(file,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',filename);
       }
       $('export-dialog').close();
-      $('notice').textContent='Экспортировано карточек: '+items.length+'.';
-    } catch(error) {$('export-status').textContent=error.message;}
+      notice('Экспортировано карточек: {0}.',items.length);
+    } catch(error) {$('export-status').textContent=tr(error.message);}
     finally {
       exporting=false;
       for(const id of ['export-scope','export-format','export-close']) $(id).disabled=false;
@@ -1029,7 +1188,7 @@
   };
   $('editor').addEventListener('submit',async event=>{
     event.preventDefault();
-    if(!$('activity-editor').hidden) {$('problem').textContent='Сохраните или отмените открытое событие.';return;}
+    if(!$('activity-editor').hidden) {$('problem').textContent=tr('Сохраните или отмените открытое событие.');return;}
     const details=Object.fromEntries(Array.from(detailFields.values(),([key,el])=>[key,$(el).value.trim()]));
     const record={id:currentId??identity(),rev:currentRevision,status:$('status').value,
       name:$('name').value.trim(),sector:$('record-sector').value.trim(),mandate:$('record-mandate').value.trim(),
@@ -1037,7 +1196,7 @@
       sources:sourceDrafts.map(item=>({...item,title:item.title.trim(),url:item.url.trim()?checkedUrl(item.url):'',claim:item.claim.trim()}))};
     if(!record.name||!record.sector||!record.mandate||!record.description||(record.website&&!checkedUrl(record.website))||
       (record.followUp&&!dateValid(record.followUp))||record.sources.some(x=>!x.title||x.url===null||!x.claim)){
-      $('problem').textContent='Заполните обязательные поля. Если указываете ссылку, используйте http или https.';return;
+      $('problem').textContent=tr('Заполните обязательные поля. Если указываете ссылку, используйте http или https.');return;
     }
     if(record.website) record.website=checkedUrl(record.website);
     $('save').disabled=true;$('problem').textContent='';
@@ -1046,9 +1205,9 @@
       records=await readRecords();render();
       ignoreClose=true;$('detail').close();
       history.replaceState(null,'',location.pathname+location.search);
-      $('notice').textContent='Сохранено: '+saved.name+'.';
+      notice('Сохранено: {0}.',saved.name);
       $('add').focus();
-    }catch(error){$('problem').textContent=error.message;}
+    }catch(error){$('problem').textContent=tr(error.message);}
     finally{$('save').disabled=false;ignoreClose=false;}
   });
   $('reset').onclick=()=>applyView('');
@@ -1060,10 +1219,11 @@
     if(event.key===viewsKey) renderViews();
   });
   $('open-import').disabled=true;
+  renderLanguage();
   readRecords().then(data=>{
     records=data;renderViews();render();const id=fromHash();if(id)openCard(id);
     $('open-import').disabled=false;$('open-export').disabled=false;
-  }).catch(error=>{$('notice').textContent=error.message;$('add').disabled=true;render();});
+  }).catch(error=>{notice(error.message);$('add').disabled=true;render();});
 })();
 </script>
 </html>
