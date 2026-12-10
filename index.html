@@ -76,7 +76,7 @@
   .quiet{background:transparent;border-color:var(--line)}
   .danger{color:#872c34}
   #problem{color:#872c34;font-size:14px}
-  #import-dialog{margin:auto;width:min(650px,calc(100vw - 24px));height:auto;max-height:calc(100vh - 24px);border:1px solid var(--line);border-radius:12px;inset:0}
+  .table-dialog{margin:auto;width:min(650px,calc(100vw - 24px));height:auto;max-height:calc(100vh - 24px);border:1px solid var(--line);border-radius:12px;inset:0}
   .import-body{display:grid;gap:13px;padding:20px 23px}
   .import-body input{width:100%}
   .import-body textarea{min-height:82px}
@@ -86,7 +86,7 @@
 </style>
 <header><div><strong>Воронка стартапов</strong></div></header>
 <main>
-  <div class="intro"><div><h1>Инвестиционный пайплайн</h1><p class="muted">Проекты, этапы отбора и источники, на которых держится решение.</p></div><div class="actions"><button id="open-import" type="button">Импорт таблицы</button><button id="add" class="primary">Добавить стартап</button></div></div>
+  <div class="intro"><div><h1>Инвестиционный пайплайн</h1><p class="muted">Проекты, этапы отбора и источники, на которых держится решение.</p></div><div class="actions"><button id="open-import" type="button">Импорт таблицы</button><button id="open-export" type="button" disabled>Экспорт</button><button id="add" class="primary">Добавить стартап</button></div></div>
   <div class="stages" id="stages" aria-label="Фильтр по этапам"></div>
   <section class="sheet" aria-label="Стартапы">
     <div class="filters">
@@ -101,7 +101,7 @@
   </section>
   <p id="notice" class="notice" aria-live="polite"></p>
 </main>
-<dialog id="import-dialog" aria-labelledby="import-title">
+<dialog id="import-dialog" class="table-dialog" aria-labelledby="import-title">
   <div class="drawer-head"><h2 id="import-title">Импорт стартапов</h2><button type="button" id="import-close" class="quiet">Закрыть</button></div>
   <div class="import-body">
     <p class="muted">CSV, XLS или XLSX. Заголовки: Стартап, Описание, Мандат, Этап, Источник, Следующий шаг. Сектор можно добавить отдельным столбцом.</p>
@@ -112,6 +112,17 @@
     <ul id="import-preview" class="import-list"></ul>
   </div>
   <div class="drawer-foot"><button type="button" id="import-confirm" class="primary" disabled>Импортировать</button></div>
+</dialog>
+<dialog id="export-dialog" class="table-dialog" aria-labelledby="export-title">
+  <form id="export-form">
+    <div class="drawer-head"><h2 id="export-title">Экспорт стартапов</h2><button type="button" id="export-close" class="quiet">Закрыть</button></div>
+    <div class="import-body">
+      <label>Какие карточки<select id="export-scope"><option value="filtered">По текущим фильтрам</option><option value="all">Все стартапы</option></select></label>
+      <label>Формат<select id="export-format"><option value="xlsx">Excel (.xlsx)</option><option value="csv">CSV (.csv)</option></select></label>
+      <p id="export-status" role="status" aria-live="polite"></p>
+    </div>
+    <div class="drawer-foot"><button type="submit" id="export-confirm" class="primary">Скачать</button></div>
+  </form>
 </dialog>
 <dialog id="detail" aria-labelledby="drawer-title">
   <form id="editor" class="drawer">
@@ -166,11 +177,13 @@
   let importSkipped = {duplicates:0,errors:0};
   let importVersion = 0;
   let importing = false;
+  let exporting = false;
   const maxImport = 1000;
   const columns = new Map([
     ['Стартап','name'],['Описание','description'],['Мандат','mandate'],
     ['Этап','status'],['Источник','source'],['Следующий шаг','next']
   ]);
+  const sourcesColumn = 'Детали источников';
   const normalize = value => String(value??'').normalize('NFKC').trim().toLocaleLowerCase('ru').replace(/ё/g,'е').replace(/\s+/g,' ');
   const stageAliases = new Map(stages.flatMap(([key,label])=>[[key,key],[normalize(label),key]]));
   stageAliases.set('нет ответа','no-reply');
@@ -258,11 +271,22 @@
     if(bytes[0]===254&&bytes[1]===255) return new TextDecoder('utf-16be').decode(bytes);
     try{return new TextDecoder('utf-8',{fatal:true}).decode(bytes);}catch{return new TextDecoder('windows-1251').decode(bytes);}
   }
-  function readExcel(buffer) {
+  function excelOperation(operation,input,transfer=[]) {
     const runner=`onmessage=event=>{
       try {
         importScripts('https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js');
-        const workbook=XLSX.read(event.data,{cellFormula:false,cellHTML:false,sheetRows:1102});
+        const {operation,input}=event.data;
+        if(operation==='export') {
+          const sheet=XLSX.utils.aoa_to_sheet(input);
+          sheet['!cols']=[{wch:28},{wch:64},{wch:22},{wch:17},{wch:40},{wch:43},{wch:22},{hidden:true}];
+          sheet['!autofilter']={ref:sheet['!ref']};
+          const book=XLSX.utils.book_new();
+          XLSX.utils.book_append_sheet(book,sheet,'Стартапы');
+          const file=XLSX.write(book,{bookType:'xlsx',type:'array',compression:true});
+          postMessage({value:file});
+          return;
+        }
+        const workbook=XLSX.read(input,{cellFormula:false,cellHTML:false,sheetRows:1102});
         const name=workbook.SheetNames[0];
         if(!name) throw Error('В книге Excel нет листов.');
         const sheet=workbook.Sheets[name];
@@ -274,21 +298,38 @@
           const link=sheet[XLSX.utils.encode_cell({r:r+origin.r,c:col+origin.c})]?.l?.Target;
           if(typeof link==='string'&&/^https?:/i.test(link)) rows[r][col]=link;
         }
-        postMessage({rows});
+        postMessage({value:rows});
       } catch(error) {postMessage({error:error.message});}
     };`;
     const workerUrl=URL.createObjectURL(new Blob([runner],{type:'text/javascript'}));
     return new Promise((resolve,reject)=>{
       let worker;
       const cleanup=()=>{clearTimeout(timeout);worker?.terminate();URL.revokeObjectURL(workerUrl);};
-      const timeout=setTimeout(()=>{cleanup();reject(Error('Excel не удалось прочитать за отведённое время.'));},15000);
+      const timeout=setTimeout(()=>{cleanup();reject(Error('Обработка Excel заняла слишком много времени. Попробуйте CSV.'));},15000);
       try {
         worker=new Worker(workerUrl);
-        worker.onmessage=({data})=>{cleanup();if(data.error) reject(Error('Не удалось прочитать Excel: '+data.error));else resolve(data.rows);};
-        worker.onerror=()=>{cleanup();reject(Error('Не удалось запустить чтение Excel. Попробуйте снова или сохраните файл как CSV.'));};
-        worker.postMessage(buffer,[buffer]);
+        worker.onmessage=({data})=>{cleanup();if(data.error) reject(Error('Не удалось обработать Excel: '+data.error));else resolve(data.value);};
+        worker.onerror=()=>{cleanup();reject(Error('Не удалось открыть библиотеку Excel. Попробуйте CSV.'));};
+        worker.postMessage({operation,input},transfer);
       } catch(error) {cleanup();reject(error);}
     });
+  }
+  function readExcel(buffer) {return excelOperation('import',buffer,[buffer]);}
+  function importedSources(details,source,date) {
+    if(details) {
+      const entries=JSON.parse(details);
+      if(!Array.isArray(entries)||entries.length>10) throw Error('Неверное количество источников.');
+      return entries.map(item=>{
+        const {title,url,claim,date,proof}=item??{};
+        if(typeof title!=='string'||!title.trim()||title.length>300||typeof claim!=='string'||!claim.trim()||claim.length>300||
+          typeof url!=='string'||url.length>800||(url&&!checkedUrl(url))||typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(date)||
+          !['pending','verified'].includes(proof)) throw Error('Неверные поля источника.');
+        return {title,url,claim,date,proof};
+      });
+    }
+    if(!source) return [];
+    const url=checkedUrl(source);
+    return [{title:url?new URL(url).hostname:source.slice(0,300),url:url??'',claim:'Источник из таблицы',date,proof:'pending'}];
   }
   function validateImport(rows) {
     const headAt=rows.findIndex(r=>r.some(v=>String(v??'').trim()));
@@ -299,6 +340,7 @@
     if(missing.length) throw Error('Отсутствуют столбцы: '+missing.join(', ')+'.');
     for(const label of columns.keys()) if(head.filter(value=>value===normalize(label)).length>1) throw Error('Повторяется заголовок «'+label+'».');
     const sectorColumn=head.indexOf('сектор');
+    const detailsColumn=head.indexOf(normalize(sourcesColumn));
     const items=[],errors=[];
     const names=new Set(records.map(row=>normalize(row.name)));
     let duplicates=0,count=0;
@@ -313,17 +355,44 @@
       const status=stageAliases.get(normalize(val.status));
       const issue=!val.name||!val.description||!val.mandate?'заполните стартап, описание и мандат':
         !status?'неизвестный этап «'+val.status+'»':
-        (val.name.length>100||val.description.length>1200||val.mandate.length>100||val.next.length>300||get(sectorColumn).length>80||val.source.length>800)?'одно из полей слишком длинное':null;
+        (val.name.length>100||val.description.length>1200||val.mandate.length>100||val.next.length>300||get(sectorColumn).length>80||(!get(detailsColumn)&&val.source.length>800))?'одно из полей слишком длинное':null;
       if(issue) {errors.push('Строка '+(ri+1)+': '+issue+'.');continue;}
       if(names.has(key)) {duplicates++;continue;}
+      let sources;
+      try {sources=importedSources(get(detailsColumn),val.source,date);}
+      catch {errors.push('Строка '+(ri+1)+': проверьте столбец «'+sourcesColumn+'».');continue;}
       names.add(key);
-      const url=checkedUrl(val.source);
-      const source=val.source?[{title:url?new URL(url).hostname:val.source.slice(0,300),url:url??'',claim:'Источник из таблицы',date,proof:'pending'}]:[];
       items.push({id:crypto.randomUUID?.()??'import-'+date+'-'+ri+'-'+Date.now(),rev:0,name:val.name,description:val.description,mandate:val.mandate,status,
-        sector:get(sectorColumn)||'Не указан',next:val.next,sources:source});
+        sector:get(sectorColumn)||'Не указан',next:val.next,sources});
     }
     if(!count) throw Error('После заголовков нет данных.');
     return {items,errors,duplicates};
+  }
+  function rowsForExport() {return $('export-scope').value==='all'?records:filtered();}
+  function exportTable(items) {
+    const headers=[...columns.keys(),'Сектор',sourcesColumn];
+    return [headers,...items.map(row=>[
+      row.name,row.description,row.mandate,labels[row.status],row.sources.map(source=>source.url||source.title).join('\n'),
+      row.next,row.sector,row.sources.length?JSON.stringify(row.sources):''
+    ].map(value=>String(value??'')))];
+  }
+  function exportCsv(table) {
+    const quote=value=>{
+      const textValue=/^[\t\r\n]/.test(value)||/^[=+@-]/.test(value.normalize('NFKC').trimStart())?"'"+value:value;
+      return '"'+textValue.replaceAll('"','""')+'"';
+    };
+    return '\uFEFF'+table.map(row=>row.map(quote).join(';')).join('\r\n')+'\r\n';
+  }
+  function exportPanel() {
+    const total=rowsForExport().length;
+    $('export-status').textContent=total?'Карточек в файле: '+total+'.':'По этим фильтрам нет карточек. Можно выбрать все стартапы.';
+    $('export-confirm').disabled=exporting||!total;
+  }
+  function downloadExport(data,type,name) {
+    const url=URL.createObjectURL(new Blob([data],{type}));
+    const link=document.createElement('a');link.href=url;link.download=name;
+    document.body.append(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1500);
   }
   function importPreview(status,items=[],errors=[]) {
     $('import-status').textContent=status;
@@ -477,6 +546,39 @@
       $('import-confirm').disabled=!importRows.length;
     }
   };
+  $('open-export').onclick=()=>{
+    $('export-scope').value=filtered().length===records.length?'all':'filtered';
+    exportPanel();$('export-dialog').showModal();
+  };
+  $('export-scope').addEventListener('change',exportPanel);
+  $('export-close').onclick=()=>$('export-dialog').close();
+  $('export-dialog').addEventListener('cancel',event=>{if(exporting) event.preventDefault();});
+  $('export-form').addEventListener('submit',async event=>{
+    event.preventDefault();
+    if(exporting) return;
+    const items=rowsForExport();
+    if(!items.length) {exportPanel();return;}
+    const format=$('export-format').value==='csv'?'csv':'xlsx';
+    const table=exportTable(items);
+    const filename='Forza_Pipeline_'+new Date().toISOString().slice(0,10)+'.'+format;
+    exporting=true;
+    for(const id of ['export-scope','export-format','export-confirm','export-close']) $(id).disabled=true;
+    try {
+      if(format==='csv') downloadExport(exportCsv(table),'text/csv;charset=utf-8',filename);
+      else {
+        $('export-status').textContent='Готовлю Excel…';
+        const file=await excelOperation('export',table);
+        downloadExport(file,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',filename);
+      }
+      $('export-dialog').close();
+      $('notice').textContent='Экспортировано карточек: '+items.length+'.';
+    } catch(error) {$('export-status').textContent=error.message;}
+    finally {
+      exporting=false;
+      for(const id of ['export-scope','export-format','export-close']) $(id).disabled=false;
+      $('export-confirm').disabled=!rowsForExport().length;
+    }
+  });
   $('detail').addEventListener('close',()=>{if(!ignoreClose)history.replaceState(null,'',location.pathname+location.search);});
   $('add-source').onclick=()=>{
     if(sourceDrafts.length>=10)return;
@@ -512,7 +614,7 @@
   $('open-import').disabled=true;
   readRecords().then(data=>{
     records=data;render();const id=fromHash();if(id)openCard(id);
-    $('open-import').disabled=false;
+    $('open-import').disabled=false;$('open-export').disabled=false;
   }).catch(error=>{$('notice').textContent=error.message;$('add').disabled=true;render();});
 })();
 </script>
